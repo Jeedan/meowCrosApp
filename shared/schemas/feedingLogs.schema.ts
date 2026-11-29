@@ -71,23 +71,32 @@ export const feedingLogIdSchema = z.object({
 	feedingLogId: z.uuid(),
 });
 
-export const getFeedingsQuerySchema = z.object({
-	date: z.iso.date(),
-	timezone: z.string().refine(
-		(timezone) => {
-			try {
-				new Intl.DateTimeFormat("en-US", {
-					timeZone: timezone,
-				});
-				return true;
-			} catch {
-				return false;
-			}
+export const feedingLogQuerySchema = z
+	.object({
+		from: z.iso.date(),
+		to: z.iso.date().optional(),
+		timezone: z.string().refine(
+			(timezone) => {
+				try {
+					new Intl.DateTimeFormat("en-US", {
+						timeZone: timezone,
+					});
+					return true;
+				} catch {
+					return false;
+				}
+			},
+			{ error: "Invalid timezone" },
+		),
+	})
+	.refine(
+		(dates) => {
+			return !dates.to || dates.to >= dates.from;
 		},
-		{ error: "Invalid timezone" },
-	),
-});
+		{ error: "Invalid date range" },
+	);
 
+export type FeedingLogQuery = z.infer<typeof feedingLogQuerySchema>;
 export type FeedingLogId = z.infer<typeof feedingLogIdSchema>;
 export type FeedingLogResponse = z.infer<typeof feedingLogResponseSchema>;
 export type FeedingLogInput = z.infer<typeof feedingLogInputSchema>;

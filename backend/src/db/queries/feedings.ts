@@ -12,26 +12,21 @@ import {
 	calculateAshPCT,
 	calculateCaloriesFromServing,
 } from "../../utils/calorieCalculator.ts";
+import { fromTimezone, getNextCalendarDay } from "../../utils/dateUtils.ts";
 
 type PlateItemRow = typeof plateItems.$inferSelect;
 
 // grab feeding log and filter by date
-// if a date is provided
-// GET /api/v1/feedings?date=2026-11-28&timezone=Europe/Istanbul
-// date-fns-tz use this library to convert timezones
+// from = oldest date (start of the query range).
+// to = newest date (end of the query range, inclusive). Optional; defaults to from for a single-day query.
 export async function getFeedingLog(
 	userId: string,
-	date: Date = new Date(),
+	timezone: string,
+	from: string,
+	to?: string,
 ): Promise<FeedingLogResponse[]> {
-	// TODO: timezone conversion using library
-	// midnigth of the starting day
-	const startOfDay = new Date(date);
-	startOfDay.setHours(0, 0, 0, 0);
-
-	// the next day
-	const startOfNextDay = new Date(date);
-	startOfNextDay.setDate(startOfNextDay.getDate() + 1);
-	startOfNextDay.setHours(0, 0, 0, 0);
+	const startDate = fromTimezone(from, timezone);
+	const endDate = fromTimezone(getNextCalendarDay(to ?? from), timezone);
 
 	const result = await db
 		.select()
@@ -39,8 +34,8 @@ export async function getFeedingLog(
 		.where(
 			and(
 				eq(feedinglogs.userId, userId),
-				gte(feedinglogs.loggedAt, startOfDay),
-				lt(feedinglogs.loggedAt, startOfNextDay),
+				gte(feedinglogs.loggedAt, startDate),
+				lt(feedinglogs.loggedAt, endDate),
 			),
 		)
 		.leftJoin(plateItems, eq(feedinglogs.id, plateItems.feedingLogId))

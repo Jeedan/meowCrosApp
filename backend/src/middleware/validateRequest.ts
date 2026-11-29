@@ -15,6 +15,7 @@ export function validateRequest<T extends z.ZodType>(
 		// then populate with our source
 		res.locals.validatedData ??= {};
 		res.locals.validatedData[source] = validData;
+
 		next();
 	};
 }

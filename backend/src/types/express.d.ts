@@ -6,6 +6,11 @@ declare global {
 	namespace Express {
 		interface Locals {
 			user?: AuthUser;
+			validatedData?: {
+				body?: unknown;
+				params?: unknown;
+				query?: unknown;
+			};
 		}
 	}
 }

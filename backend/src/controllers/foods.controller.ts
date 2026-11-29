@@ -23,8 +23,7 @@ export async function handlerGetFoods(req: Request, res: Response) {
 
 export async function handlerGetFoodById(req: Request, res: Response) {
 	const userId = getUserId(res);
-
-	const params = res.locals.validatedData.params as FoodId;
+	const params = res.locals.validatedData?.params as FoodId;
 	const foodId = params.foodId;
 
 	const food = await getFoodById(userId, foodId);
@@ -34,8 +33,7 @@ export async function handlerGetFoodById(req: Request, res: Response) {
 
 export async function handlerCreateFood(req: Request, res: Response) {
 	const userId = getUserId(res);
-
-	const body = res.locals.validatedData.body as FoodInput;
+	const body = res.locals.validatedData?.body as FoodInput;
 	const food = body;
 	const payload = await createFood(userId, food);
 
@@ -44,9 +42,8 @@ export async function handlerCreateFood(req: Request, res: Response) {
 
 export async function handlerUpdateFood(req: Request, res: Response) {
 	const userId = getUserId(res);
-
-	const params = res.locals.validatedData.params as FoodId;
-	const body = res.locals.validatedData.body as FoodInput;
+	const params = res.locals.validatedData?.params as FoodId;
+	const body = res.locals.validatedData?.body as FoodInput;
 	const foodId = params.foodId;
 	const payload = body;
 
@@ -57,8 +54,7 @@ export async function handlerUpdateFood(req: Request, res: Response) {
 
 export async function handlerDeleteFood(req: Request, res: Response) {
 	const userId = getUserId(res);
-
-	const params = res.locals.validatedData.params as FoodId;
+	const params = res.locals.validatedData?.params as FoodId;
 	const foodId = params.foodId;
 
 	const deletedFood = await deleteFoodById(userId, foodId);
