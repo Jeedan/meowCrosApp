@@ -9,7 +9,7 @@ export const queryKeys = {
 
 export const endpoints = {
 	foods: "foods",
-	feedingLogs: "feedingLogs",
+	feedingLogs: "feedings",
 	cats: "cats",
 	notifications: "notificationSettings",
 } as const;

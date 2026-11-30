@@ -50,7 +50,7 @@ export default function AddMealScreen() {
 		const loggedDate = Number.isNaN(parsedDate.getTime())
 			? daysAgo(0)
 			: parsedDate;
-		1;
+
 		const items = watchedFieldArray.map((item: PlateFormItem) => ({
 			foodId: item.id,
 			foodNameSnapshot: item.name,
