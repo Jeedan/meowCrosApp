@@ -1,11 +1,17 @@
 import type { Request, Response } from "express";
 import { getUserId } from "../utils/getUser.ts";
 import type {
+	DeletePlateParams,
 	FeedingLogId,
 	FeedingLogInput,
 	FeedingLogQuery,
 } from "../../../shared/index.ts";
-import { createFeedingLog, getFeedingLog } from "../db/queries/feedings.ts";
+import {
+	createFeedingLog,
+	deleteFeedingLog,
+	deletePlateItem,
+	getFeedingLog,
+} from "../db/queries/feedings.ts";
 import { respondWithJson } from "../utils/json.ts";
 
 // example query
@@ -42,7 +48,21 @@ export async function handlerDeleteFeeding(req: Request, res: Response) {
 	// grab userId
 	const userId = getUserId(res);
 	// grab feedingsId from parameters and validate
-	const parsedFeedingsId = res.locals.validatedData?.params as FeedingLogId;
+	const parsedParams = res.locals.validatedData?.params as FeedingLogId;
+	const feedingId = parsedParams.feedingId;
 	// call db service function
+	const deleted = await deleteFeedingLog(userId, feedingId);
 	// respond
+	respondWithJson(res, 200, deleted);
+}
+
+export async function handlerDeletePlate(req: Request, res: Response) {
+	const userId = getUserId(res);
+	const parsedParams = res.locals.validatedData?.params as DeletePlateParams;
+	const feedinglogId = parsedParams.feedingId;
+	const plateId = parsedParams.plateId;
+
+	const deletedPlate = await deletePlateItem(userId, feedinglogId, plateId);
+
+	respondWithJson(res, 200, deletedPlate);
 }

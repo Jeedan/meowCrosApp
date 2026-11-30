@@ -35,8 +35,8 @@ export async function handlerGetCats(req: Request, res: Response) {
 export async function handlerCreateCat(req: Request, res: Response) {
 	const userId = getUserId(res);
 
-	const body = res.locals.validatedData.body as CatProfileInput;
-	
+	const body = res.locals.validatedData?.body as CatProfileInput;
+
 	const payload = await createCatService(userId, body);
 
 	respondWithJson(res, 201, payload);
@@ -45,8 +45,8 @@ export async function handlerCreateCat(req: Request, res: Response) {
 export async function handlerUpdateCat(req: Request, res: Response) {
 	const userId = getUserId(res);
 
-	const params = res.locals.validatedData.params as CatProfileParams;
-	const body = res.locals.validatedData.body as CatProfilePatch;
+	const params = res.locals.validatedData?.params as CatProfileParams;
+	const body = res.locals.validatedData?.body as CatProfilePatch;
 
 	const catId = params.catId;
 	const payload = await updateCatService(userId, catId, body);

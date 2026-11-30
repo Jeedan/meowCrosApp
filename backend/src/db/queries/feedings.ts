@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, lt } from "drizzle-orm";
 import { db } from "../index.ts";
 import { NotFoundError } from "../../utils/AppError.ts";
 import type {
@@ -148,6 +148,82 @@ export async function createFeedingLog(
 		loggedAt: result.feedingLog.loggedAt.toISOString(),
 		plateItems: result.createdPlateItems,
 	};
+}
+
+export async function deleteFeedingLog(userId: string, feedingLogId: string) {
+	const [result] = await db
+		.delete(feedinglogs)
+		.where(
+			and(
+				eq(feedinglogs.userId, userId),
+				eq(feedinglogs.id, feedingLogId),
+			),
+		)
+		.returning();
+	if (!result) throw new NotFoundError("Feeding log not found.");
+	return result;
+}
+
+// Delete the specified plate item
+// Count how many plate items remain in the feeding log
+// If none remain, delete the parent feeding log
+export async function deletePlateItem(
+	userId: string,
+	feedingLogId: string,
+	plateItemId: string,
+) {
+	await db.transaction(async (tx) => {
+		// for update locks the table until deletion has ended
+		// preventing multiple attempts to delete the same item
+		const [feeding] = await tx
+			.select()
+			.from(feedinglogs)
+			.where(
+				and(
+					eq(feedinglogs.userId, userId),
+					eq(feedinglogs.id, feedingLogId),
+				),
+			)
+			.for("update");
+
+		if (!feeding) throw new NotFoundError("Feeding log not found");
+
+		const [deletedItem] = await tx
+			.delete(plateItems)
+			.where(
+				and(
+					eq(plateItems.feedingLogId, feedingLogId),
+					eq(plateItems.id, plateItemId),
+				),
+			)
+			.returning();
+
+		if (!deletedItem) throw new NotFoundError("Plate item not found");
+
+		const [result] = await tx
+			.select({ remaining: count() })
+			.from(plateItems)
+			.where(and(eq(plateItems.feedingLogId, feedingLogId)));
+
+		if (result?.remaining === 0) {
+			await tx
+				.delete(feedinglogs)
+				.where(
+					and(
+						eq(feedinglogs.userId, userId),
+						eq(feedinglogs.id, feedingLogId),
+					),
+				);
+		}
+	});
+}
+
+export async function deleteAllFeedingLogs(userId: string) {
+	const result = await db
+		.delete(feedinglogs)
+		.where(eq(feedinglogs.userId, userId))
+		.returning();
+	return result;
 }
 
 function buildPlateResponse(input: PlateItemRow): PlateItemResponse {

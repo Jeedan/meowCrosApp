@@ -68,7 +68,7 @@ export const feedingLogResponseSchema = feedingLogInputSchema.extend({
 });
 
 export const feedingLogIdSchema = z.object({
-	feedingLogId: z.uuid(),
+	feedingId: z.uuid(),
 });
 
 export const feedingLogQuerySchema = z
@@ -96,9 +96,15 @@ export const feedingLogQuerySchema = z
 		{ error: "Invalid date range" },
 	);
 
+export const feedinglogDeletePlateSchema = z.object({
+	feedingId: z.uuid(),
+	plateId: z.uuid(),
+});
+
 export type FeedingLogQuery = z.infer<typeof feedingLogQuerySchema>;
 export type FeedingLogId = z.infer<typeof feedingLogIdSchema>;
 export type FeedingLogResponse = z.infer<typeof feedingLogResponseSchema>;
 export type FeedingLogInput = z.infer<typeof feedingLogInputSchema>;
 export type PlateItemInput = z.infer<typeof plateItemsInputSchema>;
 export type PlateItemResponse = z.infer<typeof plateItemsResponseSchema>;
+export type DeletePlateParams = z.infer<typeof feedinglogDeletePlateSchema>;
