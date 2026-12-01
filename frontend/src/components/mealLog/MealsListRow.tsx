@@ -1,12 +1,11 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import type { FeedingLog, PlateItem } from "@shared/types/meal";
-
 import CalorieSummary from "./CalorieSummary";
 import { SharedValue } from "react-native-reanimated";
 import FeedingPlateItem from "./FeedingPlateItem";
 import { spacing } from "@/styles/global";
 import HourButton from "./HourButton";
+import { FeedingLogResponse, PlateItemResponse } from "@shared/index";
 
 export type MealsListItem =
 	| {
@@ -26,8 +25,8 @@ export type MealsListItem =
 	| {
 			type: "plate";
 			id: string;
-			meal: PlateItem;
-			log: FeedingLog;
+			meal: PlateItemResponse;
+			log: FeedingLogResponse;
 	  };
 
 type MealsListRowProps = {

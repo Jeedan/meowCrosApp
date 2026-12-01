@@ -1,24 +1,14 @@
 import Button from "@/components/Button";
 import DateNavigation from "@/components/mealLog/DateNavigation";
-import { catProfile } from "@/data/dummy";
-import { useFeedingLog } from "@/store/store";
 import { colors, radius, spacing, typography } from "@/styles/global";
-import {
-	calcTotalDailyCalories,
-	calorieBreakdown,
-	caloriesConsumedPerDay,
-	caloriesConsumedPercentage,
-} from "@/utils/calorieCalculator";
+import { caloriesConsumedPerDay } from "@/utils/calorieCalculator";
 import {
 	daysAgo,
 	formatDate,
 	getDayKey,
 	getRelativeDay,
 } from "@/utils/dateUtils";
-import {
-	groupFeedingByHour,
-	groupFeedingLogByDay,
-} from "@/utils/groupFeedinglogs";
+import { groupFeedingByHour } from "@/utils/groupFeedinglogs";
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
@@ -28,10 +18,38 @@ import MealsListRow, {
 } from "@/components/mealLog/MealsListRow";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import { useSharedValue } from "react-native-reanimated";
+import useDeletePlate from "@/hooks/feedingLogs/useDeletePlate";
+import useFeedings from "@/hooks/feedingLogs/useFeedings";
+import useCatProfile from "@/hooks/catProfile/useCatProfile";
 
 export default function MealsLogScreen() {
-	const feedingLog = useFeedingLog((state) => state.feedingLog);
-	const removePlateItem = useFeedingLog((state) => state.removePlateItem);
+	const deletePlateItem = useDeletePlate();
+	const { cat: catProfile } = useCatProfile();
+
+	const [dayCounter, setDayCounter] = useState(0);
+	const currentDate = useMemo(() => daysAgo(dayCounter), [dayCounter]);
+	const displayCurrentDay = formatDate(currentDate);
+	const selectedDayKey = getDayKey(currentDate);
+
+	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+	const displayRelativeDay =
+		dayCounter === 0 || dayCounter === 1 || dayCounter === -1;
+
+	const {
+		feedings: feedingLogs = [],
+		// isLoading: isFeedingsLoading,
+		isError: isFeedingError,
+		error: feedingError,
+	} = useFeedings({
+		startDate: selectedDayKey,
+		timezone,
+	});
+
+	const groupByHour = useMemo(() => {
+		return groupFeedingByHour(feedingLogs);
+	}, [feedingLogs]);
+
 	// modal code
 	const [pendingDelete, setPendingDelete] = useState<{
 		feedingLogId: string;
@@ -52,42 +70,24 @@ export default function MealsLogScreen() {
 	const confirmDelete = useCallback(async () => {
 		if (!pendingDelete) return;
 
-		// TODO: send remove PlateItem request to Database
-		await removePlateItem(pendingDelete.feedingLogId, pendingDelete.mealId);
+		await deletePlateItem.mutateAsync({
+			feedingId: pendingDelete.feedingLogId,
+			plateId: pendingDelete.mealId,
+		});
+
 		setPendingDelete(null);
-	}, [pendingDelete, removePlateItem]);
-
-	const [dayCounter, setDayCounter] = useState(0);
-	const currentDate = useMemo(() => daysAgo(dayCounter), [dayCounter]);
-	const displayCurrentDay = formatDate(currentDate);
-	const selectedDayKey = getDayKey(currentDate);
-
-	//	const displayToday = isToday(currentDate);
-	const displayRelativeDay =
-		dayCounter === 0 || dayCounter === 1 || dayCounter === -1;
+	}, [pendingDelete, deletePlateItem]);
 
 	const navigateDayHandler = (n: number) => {
 		//navigationStart.current = performance.now();
 		setDayCounter((previousDayCounter) => previousDayCounter + n);
 	};
 
-	// group meals by day
-	const mealsByDay = useMemo(() => {
-		return groupFeedingLogByDay(feedingLog);
-	}, [feedingLog]);
-
-	// select only the meals for this day
-	const todaysFeeding = mealsByDay[selectedDayKey] ?? [];
-
 	// HOURLY BUTTONS
 	// create buttons corresponding to each hour of the day (00->23)
 	// each hour will have respecting plateItems from todaysFeeding
 	// that match the hour. (logged 14:27 -> belongs to 14:00)
 	// empty hours just display their button, nothing special
-	const groupByHour = useMemo(() => {
-		return groupFeedingByHour(todaysFeeding);
-	}, [todaysFeeding]);
-
 	const hourlyBuckets = useMemo(() => {
 		return Array.from({ length: 24 }, (_, i) => {
 			const label = `${String(i).padStart(2, "0")}:00`;
@@ -99,21 +99,10 @@ export default function MealsLogScreen() {
 		});
 	}, [groupByHour]);
 
-	// TODO: use backend data instead of dummy data
 	// move this to a custom hook?
-	const totalDailyCalories = calcTotalDailyCalories(catProfile);
-	const caloriesConsumed = caloriesConsumedPerDay(todaysFeeding);
-	const consumedPercentage = caloriesConsumedPercentage(
-		caloriesConsumed,
-		totalDailyCalories,
-	);
-	const caloricBreakdown = calorieBreakdown(
-		caloriesConsumed,
-		consumedPercentage,
-		totalDailyCalories,
-	);
-	const caloriesRemaining =
-		caloricBreakdown.total - caloricBreakdown.consumed;
+	const totalDailyCalories = catProfile?.dailyCalorieTarget ?? 0;
+	const caloriesConsumed = caloriesConsumedPerDay(feedingLogs);
+	const caloriesRemaining = totalDailyCalories - caloriesConsumed;
 
 	// shared value for keeping track of what was swiped
 	const openSwipeRowId = useSharedValue<string | null>(null);
@@ -137,7 +126,7 @@ export default function MealsLogScreen() {
 			const totalCalories = feeding.reduce(
 				(total, log) =>
 					total +
-					log.plate.reduce(
+					log.plateItems.reduce(
 						(plateTotal, meal) => plateTotal + meal.kcalCalculated,
 						0,
 					),
@@ -154,7 +143,7 @@ export default function MealsLogScreen() {
 			// add feedings
 			for (const log of feeding) {
 				// add plates if they have any
-				for (const meal of log.plate) {
+				for (const meal of log.plateItems) {
 					items.push({
 						type: "plate",
 						id: `plate-${log.id}-${meal.id}`,
@@ -185,6 +174,29 @@ export default function MealsLogScreen() {
 		[requestDelete, openSwipeRowId],
 	);
 
+	// TODO: display error toast
+	if (deletePlateItem.isError) {
+		return (
+			<View style={{ flex: 1, backgroundColor: colors.background }}>
+				<Text style={styles.errorMessage}>
+					Could not delete the plate item...
+				</Text>
+			</View>
+		);
+	}
+
+	// TODO: Add skeleton loading UI
+	// if (isFeedingsLoading || isCatLoading) {
+	// 	return (
+	// 		<View
+	// 			style={[
+	// 				{ flex: 1, justifyContent: "center", alignItems: "center" },
+	// 			]}
+	// 		>
+	// 			<Text style={styles.loadingText}>Loading data...</Text>
+	// 		</View>
+	// 	);
+	// }
 	return (
 		<>
 			{/* Header 
@@ -224,6 +236,17 @@ export default function MealsLogScreen() {
 
 			{/* Meals */}
 			<View style={styles.scrollContainer}>
+				{/* TODO REPLACE WITH TOAST */}
+				{isFeedingError && (
+					<>
+						<Text style={styles.errorMessage}>
+							Could not load feeding logs.
+						</Text>
+						<Text style={styles.errorMessage}>
+							{feedingError?.message}
+						</Text>
+					</>
+				)}
 				<FlatList
 					initialNumToRender={4}
 					maxToRenderPerBatch={4}
@@ -325,5 +348,15 @@ const styles = StyleSheet.create({
 
 	textColor: {
 		color: colors.text,
+	},
+
+	errorMessage: {
+		fontSize: typography.caption,
+		color: colors.alert,
+	},
+
+	loadingText: {
+		color: colors.text,
+		fontSize: typography.body,
 	},
 });

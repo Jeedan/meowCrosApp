@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		alignItems: "center",
 		marginTop: spacing.xs,
-		marginBottom: spacing.md,
+		marginBottom: spacing.lg,
 		paddingHorizontal: spacing.sm,
 	},
 

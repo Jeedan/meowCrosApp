@@ -6,26 +6,24 @@ import {
 	spacing,
 	typography,
 } from "@/styles/global";
-import { FeedingLog, PlateItem } from "@shared/types/meal";
 import { StyleSheet, Text, View } from "react-native";
 
 import SharedSwipeRow from "../gestures/SharedSwipeRow";
 import React from "react";
 import { SharedValue } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
-import WetFoodIcon from "../icons/WetFoodIcon";
-import DryFoodIcon from "../icons/DryFoodBag";
+import { FeedingLogResponse, PlateItemResponse } from "@shared/index";
 
 type FeedingPlateItemProps = {
-	meal: PlateItem;
-	log: FeedingLog;
+	meal: PlateItemResponse;
+	log: FeedingLogResponse;
 	onRequestDelete: (feedingLogId: string, mealId: string) => void;
 	openSwipeRowId: SharedValue<string | null>;
 };
 
 type PlateContentProps = {
-	meal: PlateItem;
-	log: FeedingLog;
+	meal: PlateItemResponse;
+	log: FeedingLogResponse;
 };
 
 // size in pixels for css
@@ -33,14 +31,17 @@ const ICON_SIZE_PX = 44;
 
 function PlateContent({ meal, log }: PlateContentProps) {
 	// TODO: Replace with actual icons
-	const renderFoodIcon = () => {
-		if (meal.foodType === "dry") {
-			return <DryFoodIcon size={icons.xl} color={colors.text} />;
-		}
-		return <WetFoodIcon size={icons.xl} color={colors.text} />;
-	};
+	// const renderFoodIcon = () => {
+	// 	if (meal.foodTypeSnapshot === "dry") {
+	// 		return <DryFoodIcon size={icons.xl} color={colors.text} />;
+	// 	}
+	// 	return <WetFoodIcon size={icons.xl} color={colors.text} />;
+	// };
 
-	const displayTimeStamp = `logged ${log.loggedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+	//	const displayTimeStamp = `logged ${log.loggedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+
+	const displayTimeStamp = `logged ${new Date(log.loggedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+
 	return (
 		<View style={styles.card}>
 			{/* Row: Icon - Name + subtitle for brand - Chevron icon for editing */}
@@ -59,7 +60,7 @@ function PlateContent({ meal, log }: PlateContentProps) {
 					</Text>
 					<View style={styles.row}>
 						<Text style={styles.subtitle} numberOfLines={1}>
-							{meal.foodType} food
+							{meal.foodTypeSnapshot} food
 						</Text>
 						<Text style={styles.loggedAt}>{displayTimeStamp}</Text>
 					</View>

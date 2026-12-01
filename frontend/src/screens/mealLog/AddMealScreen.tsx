@@ -2,7 +2,7 @@ import Button from "@/components/Button";
 import EmptyPlateState from "@/components/mealLog/EmptyPlateState";
 import PlateList from "@/components/mealLog/PlateList";
 import useCreateFeeding from "@/hooks/feedingLogs/useCreateFeeding";
-import { useFeedingLog, useSelectedFood } from "@/store/store";
+import { useSelectedFood } from "@/store/store";
 import {
 	colors,
 	globalStyles,
@@ -18,7 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FeedingLogInput } from "@shared/index";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function AddMealScreen() {
@@ -29,7 +29,7 @@ export default function AddMealScreen() {
 
 	const createFeeding = useCreateFeeding();
 
-	const { control, handleSubmit, watch } = useForm<AddMealForm>({
+	const { control, handleSubmit } = useForm<AddMealForm>({
 		defaultValues: {
 			plateItems: [],
 		},
@@ -40,7 +40,10 @@ export default function AddMealScreen() {
 		name: "plateItems",
 	});
 
-	const watchedFieldArray = watch("plateItems");
+	const watchedFieldArray = useWatch({
+		control,
+		name: "plateItems",
+	});
 
 	const isEmptyPlate =
 		watchedFieldArray === undefined || watchedFieldArray.length === 0;
@@ -108,7 +111,7 @@ export default function AddMealScreen() {
 				// Useful for cleanup functions
 				clearSelectedFood();
 			};
-		}, []),
+		}, [clearSelectedFood]),
 	);
 
 	if (isEmptyPlate) {

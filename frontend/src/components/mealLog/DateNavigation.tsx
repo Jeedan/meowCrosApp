@@ -13,7 +13,6 @@ type DateNavigationProps = {
 
 export default function DateNavigation({
 	currentDay,
-	displayRelativeDay,
 	dayCounter,
 	onPress,
 }: DateNavigationProps) {

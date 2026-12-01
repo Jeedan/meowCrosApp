@@ -1,4 +1,4 @@
-import type { DummyCatProfile } from "@shared/index";
+import type { DummyCatProfile, FeedingLogResponse } from "@shared/index";
 import { FeedingLog } from "@shared/types/meal";
 import { NutritionData } from "@shared/types/food";
 import { ASH_PERCENTAGE_DRY, ASH_PERCENTAGE_WET } from "./constants";
@@ -115,10 +115,11 @@ export function warningOver100percent(nutrition: NutritionData) {
 }
 
 // return the calories consumed for 1 feedinglog day.
-export function caloriesConsumedPerDay(todaysFeeding: FeedingLog[]) {
+export function caloriesConsumedPerDay(todaysFeeding: FeedingLogResponse[]) {
 	const caloriesConsumed = todaysFeeding.reduce(
 		(acc, log) =>
-			acc + log.plate.reduce((a, meal) => a + meal.kcalCalculated, 0),
+			acc +
+			log.plateItems.reduce((a, meal) => a + meal.kcalCalculated, 0),
 		0,
 	);
 

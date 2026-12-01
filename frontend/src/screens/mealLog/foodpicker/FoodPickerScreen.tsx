@@ -50,6 +50,7 @@ export default function FoodPickerScreen() {
 	};
 
 	const isEmpty = !foodLibrary || foodLibrary.length === 0;
+
 	// TODO: Replace with a proper UI
 	if (isFoodLoading) {
 		return (

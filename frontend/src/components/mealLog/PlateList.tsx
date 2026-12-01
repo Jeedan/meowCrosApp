@@ -52,20 +52,20 @@ export default function PlateList({
 				style={{ flex: 1 }}
 				contentContainerStyle={styles.plateContainer}
 			>
-				{fields.map((item, index) => {
+				{watchedFieldArray.map((item, index) => {
 					const kcal = calculateCaloriesFromServing(
-						watchedFieldArray[index].gramsServed,
-						watchedFieldArray[index],
+						item.gramsServed,
+						item,
 					);
 
 					//const kcal = watchedFieldArray[index].kcalCalculated;
 					const displayKcal = isNaN(kcal) ? 0 : kcal;
 					return (
 						<SharedSwipeRow
-							rowId={item.id}
+							rowId={fields[index].id}
 							onDeletePress={() => requestDelete(index)}
 							openSwipeRowId={openSwipeRowId}
-							key={item.id}
+							key={fields[index].id}
 						>
 							<View style={styles.cardRowContainer}>
 								{/* icon */}
@@ -94,7 +94,7 @@ export default function PlateList({
 										name={`plateItems.${index}.gramsServed`}
 										// name={`plateArray.${index}.gramsServed`}
 										placeholder="serving in grams"
-										key={item.id}
+										key={fields[index].id}
 										keyboardType="numeric"
 									/>
 								</View>
