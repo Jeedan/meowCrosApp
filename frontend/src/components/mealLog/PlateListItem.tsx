@@ -59,7 +59,7 @@ export default function PlateListItem({
 				{nutritionCellFirstRow.map((item) => (
 					<View
 						style={styles.nutritionCell}
-						key={watchedFieldArray[index].id + item.label}
+						key={watchedFieldArray[index].foodId + item.label}
 					>
 						<Text style={styles.nutritionLabel}>{item.label}</Text>
 						<Text style={styles.nutritionValue}>{item.value}</Text>
@@ -71,7 +71,7 @@ export default function PlateListItem({
 				{nutritionCellSecondRow.map((item) => (
 					<View
 						style={styles.nutritionCell}
-						key={watchedFieldArray[index].id + item.label}
+						key={watchedFieldArray[index].foodId + item.label}
 					>
 						<Text style={styles.nutritionLabel}>{item.label}</Text>
 						<Text style={styles.nutritionValue}>{item.value}</Text>

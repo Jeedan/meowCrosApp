@@ -1,6 +1,7 @@
 import Button from "@/components/Button";
 import EmptyPlateState from "@/components/mealLog/EmptyPlateState";
 import PlateList from "@/components/mealLog/PlateList";
+import useCreateFeeding from "@/hooks/feedingLogs/useCreateFeeding";
 import { useFeedingLog, useSelectedFood } from "@/store/store";
 import {
 	colors,
@@ -13,9 +14,8 @@ import {
 import { AddMealForm, PlateFormItem } from "@/types/AddMealForm";
 import { calculateCaloriesFromServing } from "@/utils/calorieCalculator";
 import { daysAgo } from "@/utils/dateUtils";
-import { createMeal } from "@/utils/meals/meals.utils";
 import { Ionicons } from "@expo/vector-icons";
-import { FeedingLog, PlateItem } from "@shared/types/meal";
+import { FeedingLogInput } from "@shared/index";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -23,18 +23,24 @@ import { StyleSheet, Text, View } from "react-native";
 
 export default function AddMealScreen() {
 	const selectedFood = useSelectedFood((state) => state.selectedFood);
-	const addMeal = useFeedingLog((state) => state.addMeal);
 	const clearSelectedFood = useSelectedFood(
 		(state) => state.clearSelectedFood,
 	);
 
-	const { control, handleSubmit, watch } = useForm<AddMealForm>();
-	const { fields, append, remove } = useFieldArray({
-		control,
-		name: "plateArray",
+	const createFeeding = useCreateFeeding();
+
+	const { control, handleSubmit, watch } = useForm<AddMealForm>({
+		defaultValues: {
+			plateItems: [],
+		},
 	});
 
-	const watchedFieldArray = watch("plateArray");
+	const { fields, append, remove } = useFieldArray({
+		control,
+		name: "plateItems",
+	});
+
+	const watchedFieldArray = watch("plateItems");
 
 	const isEmptyPlate =
 		watchedFieldArray === undefined || watchedFieldArray.length === 0;
@@ -44,33 +50,23 @@ export default function AddMealScreen() {
 	};
 
 	const { loggedAt } = useLocalSearchParams<{ loggedAt?: string }>();
-	const onConfirmHandler = async () => {
+	const onConfirmHandler = async (data: AddMealForm) => {
 		// construct a feedinglog object
 		const parsedDate = loggedAt ? new Date(loggedAt) : daysAgo(0);
 		const loggedDate = Number.isNaN(parsedDate.getTime())
 			? daysAgo(0)
 			: parsedDate;
 
-		const items = watchedFieldArray.map((item: PlateFormItem) => ({
-			foodId: item.id,
-			foodNameSnapshot: item.name,
-			foodType: item.foodType,
-			proteinPCT: item.proteinPCT,
-			fatPCT: item.fatPCT,
-			fiberPCT: item.fiberPCT,
-			moisturePCT: item.moisturePCT,
-			ashPCT: item.ashPCT,
-			gramsServed: item.gramsServed,
-		}));
+		const feeding: FeedingLogInput = {
+			loggedAt: loggedDate.toISOString(),
+			plateItems: data.plateItems.map((item) => ({
+				foodId: item.foodId,
+				gramsServed: item.gramsServed,
+			})),
+		};
 
-		console.log("add meal screen:", JSON.stringify(items, null, 2));
-		const meal = createMeal({
-			loggedAt: loggedDate,
-			userId: "13",
-			items: items,
-		});
-
-		await addMeal(meal);
+		const payload = await createFeeding.mutateAsync(feeding);
+		console.log("created Feeding:", payload);
 		router.navigate("/mealslog");
 	};
 
@@ -78,7 +74,7 @@ export default function AddMealScreen() {
 		if (!selectedFood) return;
 
 		append({
-			id: selectedFood.id,
+			foodId: selectedFood.foodId,
 			name: selectedFood.name,
 			brand: selectedFood.brand,
 			ashPCT: selectedFood.ashPCT,
@@ -91,7 +87,7 @@ export default function AddMealScreen() {
 			gramsServed: selectedFood.servingSizeG,
 		});
 		clearSelectedFood();
-	}, [selectedFood]);
+	}, [selectedFood, append, clearSelectedFood]);
 
 	const totalPlateCalories = !isEmptyPlate
 		? watchedFieldArray.reduce((acc: number, item: PlateFormItem) => {
@@ -119,6 +115,17 @@ export default function AddMealScreen() {
 		// empty plate container only show when watchedFieldArray is empty
 		// show plate items pick foodand confirm button
 		return <EmptyPlateState onPress={onPressHandler} />;
+	}
+
+	// TODO: display error toast
+	if (createFeeding.isError) {
+		return (
+			<View style={{ flex: 1, backgroundColor: colors.background }}>
+				<Text style={styles.errorMessage}>
+					Could not create food...
+				</Text>
+			</View>
+		);
 	}
 
 	return (
@@ -206,5 +213,10 @@ const styles = StyleSheet.create({
 		color: colors.text,
 		fontSize: typography.body,
 		fontWeight: "600",
+	},
+
+	errorMessage: {
+		fontSize: typography.caption,
+		color: colors.alert,
 	},
 });

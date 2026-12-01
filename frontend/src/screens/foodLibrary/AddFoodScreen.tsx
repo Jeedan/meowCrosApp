@@ -18,9 +18,6 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AddFoodScreen() {
-	// TODO: replace with useCreateFood()
-	// Zustand store
-	//const addFood = useFoodLibrary((s) => s.addFood);
 	const createFood = useCreateFood();
 
 	const { control, handleSubmit, setError } = useForm<FoodFormData>({
@@ -298,6 +295,7 @@ const styles = StyleSheet.create({
 		fontSize: typography.body,
 		fontWeight: "600",
 	},
+
 	errorMessage: {
 		fontSize: typography.caption,
 		color: colors.alert,

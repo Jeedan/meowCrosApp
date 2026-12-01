@@ -1,5 +1,5 @@
 export type SelectedFoodItem = {
-	id: string;
+	foodId: string;
 	name: string;
 	brand?: string;
 	foodType: "dry" | "wet";

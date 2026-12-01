@@ -2,7 +2,6 @@ import { colors, icons, radius, spacing } from "@/styles/global";
 import { ScrollView, StyleSheet, View } from "react-native";
 import FormInput from "../forms/FormInput";
 import { Ionicons } from "@expo/vector-icons";
-import { calculateCaloriesFromServing } from "@/utils/calorieCalculator";
 import { Control, UseFieldArrayRemove } from "react-hook-form";
 import PlateListItem from "./PlateListItem";
 import { AddMealForm, PlateFormItem } from "@/types/AddMealForm";
@@ -10,11 +9,12 @@ import ConfirmDeleteModal from "../modals/ConfirmDeleteModal";
 import { useCallback, useState } from "react";
 import { useSharedValue } from "react-native-reanimated";
 import SharedSwipeRow from "../gestures/SharedSwipeRow";
+import { calculateCaloriesFromServing } from "@/utils/calorieCalculator";
 
 type PlateListProps = {
 	fields: Record<"id", string>[];
-	watchedFieldArray: PlateFormItem[];
 	control: Control<AddMealForm>;
+	watchedFieldArray: PlateFormItem[];
 	remove: UseFieldArrayRemove;
 };
 
@@ -24,19 +24,14 @@ export default function PlateList({
 	control,
 	remove,
 }: PlateListProps) {
-	// const handlerDelete = (swipeable: SwipeableMethods, index: number) => {
-	// 	swipeable.close();
-	// 	remove(index);
-	// };
-
 	// modal code
 	// todo update with proper values from ZOD and backend
 	const [pendingDelete, setPendingDelete] = useState<{
-		foodId: number;
+		plateId: number;
 	} | null>(null);
 
-	const requestDelete = useCallback((foodId: number) => {
-		setPendingDelete({ foodId });
+	const requestDelete = useCallback((plateId: number) => {
+		setPendingDelete({ plateId });
 	}, []);
 
 	const dismissDelete = useCallback(() => {
@@ -46,7 +41,7 @@ export default function PlateList({
 	const confirmDelete = useCallback(() => {
 		if (!pendingDelete) return;
 
-		remove(pendingDelete.foodId);
+		remove(pendingDelete.plateId);
 		setPendingDelete(null);
 	}, [pendingDelete, remove]);
 
@@ -63,10 +58,11 @@ export default function PlateList({
 						watchedFieldArray[index],
 					);
 
+					//const kcal = watchedFieldArray[index].kcalCalculated;
 					const displayKcal = isNaN(kcal) ? 0 : kcal;
 					return (
 						<SharedSwipeRow
-							rowId={watchedFieldArray[index].id}
+							rowId={item.id}
 							onDeletePress={() => requestDelete(index)}
 							openSwipeRowId={openSwipeRowId}
 							key={item.id}
@@ -95,7 +91,8 @@ export default function PlateList({
 											styles.gramInputContainer
 										}
 										control={control}
-										name={`plateArray.${index}.gramsServed`}
+										name={`plateItems.${index}.gramsServed`}
+										// name={`plateArray.${index}.gramsServed`}
 										placeholder="serving in grams"
 										key={item.id}
 										keyboardType="numeric"

@@ -1,7 +1,6 @@
 import { colors, radius, spacing, typography } from "@/styles/global";
 import React from "react";
-import { StyleSheet } from "react-native";
-import { Animated, Text, View } from "react-native";
+import { StyleSheet, Animated, Text, View } from "react-native";
 
 /* 3 cards in a row */
 /* Calories consumed | Remaining | Daily Goal */

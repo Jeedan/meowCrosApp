@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { FeedingLog, PlateItem } from "@shared/types/meal";
 
 import CalorieSummary from "./CalorieSummary";

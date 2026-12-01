@@ -1,12 +1,12 @@
 import FoodItemCard from "@/components/foodLibrary/FoodItemCard";
 import { colors, radius, spacing } from "@/styles/global";
-import { FoodItem } from "@shared/types/food";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { FoodResponse } from "@shared/index";
+import { Pressable, StyleSheet, View } from "react-native";
 
 type ComponentProps = {
 	onPress: (id: string) => void;
 	selectedId: string | null;
-	foodItem: FoodItem;
+	foodItem: FoodResponse;
 };
 
 export default function FoodPickerItem({

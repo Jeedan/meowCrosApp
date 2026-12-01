@@ -1,13 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Button from "@/components/Button";
-import {
-	colors,
-	globalStyles,
-	icons,
-	radius,
-	spacing,
-	typography,
-} from "@/styles/global";
+import { colors, icons, radius, spacing, typography } from "@/styles/global";
 import { Ionicons } from "@expo/vector-icons";
 import { getRelativeDay } from "@/utils/dateUtils";
 
