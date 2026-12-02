@@ -1,13 +1,6 @@
-import Button from "@/components/Button";
 import FormSelect from "@/components/forms/FormSelect";
 import TimePicker from "@/components/forms/TimePicker";
-import {
-	colors,
-	globalStyles,
-	radius,
-	spacing,
-	typography,
-} from "@/styles/global";
+import { colors, radius, spacing, typography } from "@/styles/global";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	NotificationFormInput,
@@ -23,7 +16,7 @@ import { StyleSheet, Text, View } from "react-native";
 // save button should call handleSubmit
 // need to setup handleSubmit
 export default function NotificationsScreen() {
-	const { control, handleSubmit } = useForm<
+	const { control } = useForm<
 		NotificationFormInput,
 		any,
 		NotificationFormOutput

@@ -31,8 +31,6 @@ export default function MealsLogScreen() {
 	const displayCurrentDay = formatDate(currentDate);
 	const selectedDayKey = getDayKey(currentDate);
 
-	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
 	const displayRelativeDay =
 		dayCounter === 0 || dayCounter === 1 || dayCounter === -1;
 
@@ -43,7 +41,6 @@ export default function MealsLogScreen() {
 		error: feedingError,
 	} = useFeedings({
 		startDate: selectedDayKey,
-		timezone,
 	});
 
 	const groupByHour = useMemo(() => {
@@ -185,18 +182,6 @@ export default function MealsLogScreen() {
 		);
 	}
 
-	// TODO: Add skeleton loading UI
-	// if (isFeedingsLoading || isCatLoading) {
-	// 	return (
-	// 		<View
-	// 			style={[
-	// 				{ flex: 1, justifyContent: "center", alignItems: "center" },
-	// 			]}
-	// 		>
-	// 			<Text style={styles.loadingText}>Loading data...</Text>
-	// 		</View>
-	// 	);
-	// }
 	return (
 		<>
 			{/* Header 

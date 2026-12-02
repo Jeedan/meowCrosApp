@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from "react-native";
 import Button from "@/components/Button";
 import { colors, icons, radius, spacing, typography } from "@/styles/global";
 import { Ionicons } from "@expo/vector-icons";
-import { getRelativeDay } from "@/utils/dateUtils";
 
 type DateNavigationProps = {
 	currentDay: string;
@@ -18,8 +17,6 @@ export default function DateNavigation({
 }: DateNavigationProps) {
 	const NEXT_DAY = -1;
 	const PREV_DAY = 1;
-
-	const relativeDayLabel = getRelativeDay(dayCounter);
 
 	const currentWeekDay = currentDay.split(",", 1);
 	const day = currentDay

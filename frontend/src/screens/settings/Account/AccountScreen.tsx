@@ -61,7 +61,7 @@ export default function AccountScreen() {
 	}
 
 	// modal code
-	// todo update with proper values from ZOD and backend
+	// TODO: update with proper values from ZOD and backend
 	const [pendingDelete, setPendingDelete] = useState<{
 		userId: string;
 	} | null>(null);
@@ -81,7 +81,7 @@ export default function AccountScreen() {
 		// replace null with the function in the depency array
 		console.log("sending delete request to the backend");
 		setPendingDelete(null);
-	}, [pendingDelete, null]);
+	}, [pendingDelete]);
 
 	// TODO: send log out backend request
 	// sigOut / Log out

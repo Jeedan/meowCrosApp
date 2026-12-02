@@ -38,7 +38,7 @@ export default function DashboardProgressBar({
 			easing: Easing.out(Easing.ease),
 			useNativeDriver: false,
 		}).start();
-	}, [cappedWidthPercentage, containerWidth]);
+	}, [cappedWidthPercentage, containerWidth, animatedWidth]);
 
 	// we only want to show a warning if going above
 	const barColor = (percentage: number) => {

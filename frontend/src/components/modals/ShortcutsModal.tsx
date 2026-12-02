@@ -13,10 +13,10 @@ import { Ionicons } from "@expo/vector-icons";
 import OutsideDismissButton from "./OutsideDismissButton";
 import AddMealMenuRow from "./AddMealMenuRow";
 import { router } from "expo-router";
-import { useFeedingLog } from "@/store/store";
-import { daysAgo, isToday } from "@/utils/dateUtils";
-import { PlateItem } from "@shared/types/meal";
-import { createMeal } from "@/utils/meals/meals.utils";
+import { getDayKey } from "@/utils/dateUtils";
+import useFeedings from "@/hooks/feedingLogs/useFeedings";
+import useCreateFeeding from "@/hooks/feedingLogs/useCreateFeeding";
+import { PlateItemResponse } from "@shared/index";
 
 type AddFoodMenuModalProps = {
 	onDismiss?: () => void;
@@ -33,11 +33,12 @@ export default function ShortcutsModal({
 }: AddFoodMenuModalProps) {
 	const [modalVisible, setModalVisible] = useState(false);
 
-	const feedingLog = useFeedingLog((state) => state.feedingLog);
-	const addMeal = useFeedingLog((state) => state.addMeal);
-	const todaysFeeding = feedingLog.filter((l) => isToday(l.loggedAt));
+	const todayKey = getDayKey(new Date());
+	const { feedings: todaysFeeding } = useFeedings({ startDate: todayKey });
+	const createFeeding = useCreateFeeding();
+
 	const lastMeal = todaysFeeding[todaysFeeding.length - 1];
-	const lastFood: PlateItem[] = lastMeal?.plate ?? [];
+	const lastFood: PlateItemResponse[] = lastMeal?.plateItems ?? [];
 
 	const noLastFood = lastFood.length === 0;
 
@@ -55,25 +56,15 @@ export default function ShortcutsModal({
 		if (noLastFood) return;
 		// construct a feedinglog object
 		const items = lastFood.map((item) => ({
-			foodId: item.foodId,
-			foodNameSnapshot: item.foodNameSnapshot,
-			foodType: item.foodType,
-			proteinPCT: item.proteinPCT,
-			fatPCT: item.fatPCT,
-			fiberPCT: item.fiberPCT,
-			moisturePCT: item.moisturePCT,
-			ashPCT: item.ashPCT,
+			foodId: item.foodId ? item.foodId : "",
 			gramsServed: item.gramsServed,
 		}));
 
-		const meal = createMeal({
-			loggedAt: daysAgo(0),
-			userId: "13",
-			items: items,
-		});
-
 		console.log("quick add:", JSON.stringify(items, null, 2));
-		await addMeal(meal);
+		await createFeeding.mutateAsync({
+			loggedAt: new Date().toISOString(),
+			plateItems: items,
+		});
 	}
 
 	return (

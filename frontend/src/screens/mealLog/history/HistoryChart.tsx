@@ -9,7 +9,7 @@ import {
 	View,
 	useWindowDimensions,
 } from "react-native";
-import { Bar, CartesianChart, Line, PointsArray } from "victory-native";
+import { Bar, CartesianChart, Line } from "victory-native";
 
 type HistoryBarChartProps = {
 	data: DayHistory[];
@@ -100,7 +100,7 @@ export default function HistoryBarChart({
 				animated: false,
 			});
 		});
-	}, [font, chartData.length, viewportWidth]);
+	}, [font, data.length, chartData.length, viewportWidth]);
 
 	// Skia font loading is causing massive delay.
 	// an option is to render X-axis and Y-axis separately

@@ -52,13 +52,13 @@ export default function PlateList({
 				style={{ flex: 1 }}
 				contentContainerStyle={styles.plateContainer}
 			>
-				{watchedFieldArray.map((item, index) => {
+				{fields.map((field, index) => {
+					const item = watchedFieldArray?.[index];
 					const kcal = calculateCaloriesFromServing(
 						item.gramsServed,
 						item,
 					);
 
-					//const kcal = watchedFieldArray[index].kcalCalculated;
 					const displayKcal = isNaN(kcal) ? 0 : kcal;
 					return (
 						<SharedSwipeRow

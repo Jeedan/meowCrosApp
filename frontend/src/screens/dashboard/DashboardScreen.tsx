@@ -7,7 +7,7 @@ import {
 	spacing,
 	typography,
 } from "@/styles/global";
-import { formatDate, isToday } from "@/utils/dateUtils";
+import { formatDate, getDayKey } from "@/utils/dateUtils";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
@@ -17,9 +17,9 @@ import {
 	caloriesConsumedPercentage,
 } from "@/utils/calorieCalculator";
 import DashboardProgressBar from "@/components/dashboard/DashboardProgressBar";
-import { useFeedingLog } from "@/store/store";
 import { Ionicons } from "@expo/vector-icons";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
+import useFeedings from "@/hooks/feedingLogs/useFeedings";
 
 export default function DashboardScreen() {
 	// load the cat
@@ -30,18 +30,40 @@ export default function DashboardScreen() {
 		error: catProfileError,
 	} = useCatProfile();
 
-	const today = formatDate(new Date());
-	const feedingLog = useFeedingLog((state) => state.feedingLog);
-	const todaysFeeding = feedingLog.filter((l) => isToday(l.loggedAt));
+	const today = new Date();
+	const todayString = formatDate(today);
 
+	const selectedDayKey = getDayKey(today);
+	const {
+		feedings: todaysFeeding = [],
+		isLoading: isFeedingsLoading,
+		isError: isFeedingError,
+		error: feedingError,
+	} = useFeedings({
+		startDate: selectedDayKey,
+	});
 	// TODO: Replace with Error Toast
 	if (isCatProfileError) {
 		return (
-			<View style={styles.emptyState}>
+			<View style={[styles.emptyState, { flex: 1 }]}>
 				<Text style={styles.cardText}>
 					{catProfileError
 						? catProfileError.message
-						: "Something went wrong fetching the Cat Profile"}
+						: "Something went wrong fetching the Cat Profile."}
+					...
+				</Text>
+			</View>
+		);
+	}
+
+	// TODO: Replace with Error Toast
+	if (isFeedingError) {
+		return (
+			<View style={[styles.emptyState, { flex: 1 }]}>
+				<Text style={styles.cardText}>
+					{feedingError
+						? feedingError.message
+						: "Something went wrong fetching Feeding logs."}
 					...
 				</Text>
 			</View>
@@ -49,10 +71,12 @@ export default function DashboardScreen() {
 	}
 
 	// TODO: Replace with Loading Skeleton
-	if (isCatProfileLoading || !catProfile) {
+	const isCatLoaded = isCatProfileLoading || !catProfile;
+	const isFeedingLoaded = isFeedingsLoading || !todaysFeeding;
+	if (isCatLoaded || isFeedingLoaded) {
 		return (
-			<View style={styles.emptyState}>
-				<Text style={styles.cardText}>Loading Cat Profile...</Text>
+			<View style={[styles.emptyState, { flex: 1 }]}>
+				<Text style={styles.cardText}>Loading data...</Text>
 			</View>
 		);
 	}
@@ -61,9 +85,9 @@ export default function DashboardScreen() {
 
 	// TODO: give default values when empty
 	const lastMeal = todaysFeeding[todaysFeeding.length - 1];
-	const lastFood = lastMeal?.plate ?? [];
+	const lastFood = lastMeal?.plateItems ?? [];
 	const lastFedAt = lastMeal
-		? lastMeal.loggedAt.toLocaleTimeString("en-GB", {
+		? new Date(lastMeal.loggedAt).toLocaleTimeString("en-GB", {
 				hour: "2-digit",
 				minute: "2-digit",
 			})
@@ -73,7 +97,7 @@ export default function DashboardScreen() {
 	const convertToMilliseconds = 60 * 60 * 1000;
 	const earliestNextMealInterval = 2;
 	const latestNextMealInterval = 3;
-	const lastMealTime = lastMeal ? lastMeal.loggedAt : new Date();
+	const lastMealTime = lastMeal ? new Date(lastMeal.loggedAt) : new Date();
 
 	const earliestNextMeal = lastMeal
 		? new Date(
@@ -139,7 +163,10 @@ export default function DashboardScreen() {
 				showsVerticalScrollIndicator={false}
 			>
 				<View style={styles.container}>
-					<DashboardHeader today={today} catName={catProfile.name} />
+					<DashboardHeader
+						today={todayString}
+						catName={catProfile.name}
+					/>
 				</View>
 
 				<DashboardProgressBar calorieBreakdown={caloricBreakdown} />
@@ -220,7 +247,7 @@ export default function DashboardScreen() {
 									</Text>
 									<View style={[styles.foodTypeRow]}>
 										<Text style={[styles.capitalize]}>
-											{item.foodType}{" "}
+											{item.foodTypeSnapshot}{" "}
 										</Text>
 										<Text style={styles.cardSubText}>
 											food {dotSeparator}{" "}

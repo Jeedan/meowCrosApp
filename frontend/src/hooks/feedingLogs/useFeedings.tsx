@@ -5,7 +5,6 @@ import { FeedingLogResponse } from "@shared/index";
 import { useQuery } from "@tanstack/react-query";
 
 type FeedingDateParams = {
-	timezone: string;
 	startDate: string;
 	endDate?: string;
 };
@@ -13,8 +12,9 @@ type FeedingDateParams = {
 // TODO: pass a date
 // "http://localhost:3000/api/v1/feedings?timezone=Europe%2FIstanbul&from=2026-11-22&to=2026-11-30"
 async function getFeedings(date: FeedingDateParams) {
+	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	const params = new URLSearchParams({
-		timezone: date.timezone,
+		timezone,
 		from: date.startDate,
 	});
 
@@ -31,11 +31,11 @@ export default function useFeedings(date: FeedingDateParams) {
 	const { data: session, isPending: isSessionPending } =
 		authClient.useSession();
 	const userId = session?.user.id;
-	const { timezone, startDate, endDate } = date;
+	const { startDate, endDate } = date;
 
 	const query = useQuery({
-		queryKey: [queryKeys.feedingLogs, userId, timezone, startDate, endDate],
-		queryFn: () => getFeedings({ timezone, startDate, endDate }),
+		queryKey: [queryKeys.feedingLogs, userId, startDate, endDate],
+		queryFn: () => getFeedings({ startDate, endDate }),
 		enabled: !!userId,
 	});
 
