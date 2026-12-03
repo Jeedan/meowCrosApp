@@ -25,6 +25,13 @@ export const auth = betterAuth({
 				]
 			: []),
 	],
+	// user settings
+	user: {
+		changeEmail: {
+			enabled: true,
+			updateEmailWithoutVerification: true,
+		},
+	},
 });
 
 export type SessionType = typeof auth.$Infer.Session;

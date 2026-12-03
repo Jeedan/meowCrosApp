@@ -8,6 +8,7 @@ import { FeedingLog, PlateItem } from "@shared/types/meal";
 import { NutritionData } from "@shared/types/food";
 import { foodItems } from "./dummyFoods";
 import { randomUUID } from "expo-crypto";
+import { FeedingLogResponse } from "@shared/index";
 
 // CREATES DUMMY DATA
 export const feedingLog: FeedingLog[] = createFeedingLog(15);
@@ -58,7 +59,7 @@ export type DayHistory = {
 
 // create a method that returns a DayHistory array of objects
 export function createDayHistory(
-	feedingLog: FeedingLog[],
+	feedingLog: FeedingLogResponse[],
 	numberOfDays: number = 7,
 ) {
 	const dayHistory: DayHistory[] = [];
@@ -70,7 +71,8 @@ export function createDayHistory(
 	for (const log of feedingLog) {
 		// create a dateKey using the loggedAt to start
 		//const dateKey = `${log.loggedAt.getFullYear()}-${log.loggedAt.getMonth()}-${log.loggedAt.getDate()}`;
-		const dateKey = log.loggedAt.toLocaleDateString("en-GB");
+		const loggedDate = new Date(log.loggedAt);
+		const dateKey = loggedDate.toLocaleDateString("en-GB");
 		// console.log("dateKey:", dateKey);
 		const kcal = caloriesConsumedPerLog(log);
 
@@ -83,10 +85,10 @@ export function createDayHistory(
 		} else {
 			// else if its the first time
 			// initialize both fields
-			const date = log.loggedAt.getTime();
+			const timestamp = loggedDate.getTime();
 			dayTotals.set(dateKey, {
 				consumed: kcal,
-				date: date,
+				date: timestamp,
 			});
 		}
 	}

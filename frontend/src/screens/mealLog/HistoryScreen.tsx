@@ -1,18 +1,32 @@
-import { catProfile } from "@/data/dummy";
 import { createDayHistory, DayHistory } from "@/data/dummy/dummyFeedingLogs";
-import { useFeedingLog } from "@/store/store";
 import { colors, spacing, typography } from "@/styles/global";
 import { StyleSheet, Text, View } from "react-native";
 import HistoryBarChart from "./history/HistoryChart";
-import { calcTotalDailyCalories } from "@/utils/calorieCalculator";
+import useFeedings from "@/hooks/feedingLogs/useFeedings";
+import useCatProfile from "@/hooks/catProfile/useCatProfile";
 
+// TODO: update to use backend feedinglogs
 export default function HistoryScreen() {
+	const { cat: catProfile } = useCatProfile();
+
+	// startDate will be how far to go back
+	// endDate will be today
+	const today = new Date();
+	const pastDay = new Date(today.getDate() - 7);
+	const { feedings: feedingLog } = useFeedings({
+		startDate: pastDay.toISOString(),
+		endDate: today.toISOString(),
+	});
+	console.log("Past day: ", pastDay);
+	console.log("Today day: ", today);
+
+	console.log("History Screen FeedingLog: ", feedingLog);
 	// get feedinglog from zustand
 	// get 7 dayHistory and pass it feedinglog
-	const feedingLog = useFeedingLog((state) => state.feedingLog);
+	//const feedingLog = useFeedingLog((state) => state.feedingLog);
 	const dayHistory = createDayHistory(feedingLog, 7);
 	const numberOfDays = dayHistory.length;
-	const calorieTarget = calcTotalDailyCalories(catProfile);
+	const calorieTarget = catProfile?.dailyCalorieTarget ?? 0;
 	const daysOnTarget = countDaysOnTarget(dayHistory, calorieTarget);
 	const dateRangeDisplay = formatDateRange(dayHistory);
 	const averageCaloriesHistory = calculateAverageCalories(dayHistory);

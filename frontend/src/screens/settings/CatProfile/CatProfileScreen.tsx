@@ -46,8 +46,8 @@ export default function CatProfileScreen() {
 		useForm<CatProfileSettingsData>({
 			defaultValues: {
 				name: "",
-				ageMonths: 0,
-				weightKg: 0,
+				ageMonths: 1,
+				weightKg: 2,
 				sex: "female",
 				isNeutered: false,
 				goal: "maintain",

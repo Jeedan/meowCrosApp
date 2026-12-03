@@ -1,5 +1,4 @@
-import type { DummyCatProfile, FeedingLogResponse } from "@shared/index";
-import { FeedingLog } from "@shared/types/meal";
+import type { CatProfileInput, FeedingLogResponse } from "@shared/index";
 import { NutritionData } from "@shared/types/food";
 import { ASH_PERCENTAGE_DRY, ASH_PERCENTAGE_WET } from "./constants";
 // Lifestyle	Multiplier
@@ -28,36 +27,36 @@ function calculateRER(weight_kg: number, multiplier: Multipliers) {
 // check before isKitten
 // if a value is not 0 or "", use it
 // other wise move on through the RER calculations.
-export function calcTotalDailyCalories(catProfile: DummyCatProfile) {
+export function calcTotalDailyCalories(catProfile: CatProfileInput) {
 	const isKitten = catProfile.ageMonths < 12;
 	if (isKitten) {
-		return calculateRER(catProfile.weight, Multipliers.KITTEN_MULTIPLIER);
+		return calculateRER(catProfile.weightKg, Multipliers.KITTEN_MULTIPLIER);
 	} else {
 		switch (catProfile.goal) {
 			case "maintain":
 				if (catProfile.isNeutered) {
 					return calculateRER(
-						catProfile.weight,
+						catProfile.weightKg,
 						Multipliers.NEUTERED_ADULT_INACTIVE_MULTIPLIER,
 					);
 				}
 				return calculateRER(
-					catProfile.weight,
+					catProfile.weightKg,
 					Multipliers.INTACT_ADULT_MULTIPLIER,
 				);
 			case "lose":
 				return calculateRER(
-					catProfile.weight,
+					catProfile.weightKg,
 					Multipliers.WEIGHT_LOSS_MULTIPLIER,
 				);
 			case "gain":
 				return calculateRER(
-					catProfile.weight,
+					catProfile.weightKg,
 					Multipliers.WEIGHT_GAIN_MULTIPLIER,
 				);
 			default:
 				return calculateRER(
-					catProfile.weight,
+					catProfile.weightKg,
 					Multipliers.NEUTERED_ADULT_INACTIVE_MULTIPLIER,
 				);
 		}
@@ -127,8 +126,8 @@ export function caloriesConsumedPerDay(todaysFeeding: FeedingLogResponse[]) {
 }
 
 // return calories consumed for singular log entry
-export function caloriesConsumedPerLog(log: FeedingLog) {
-	return log.plate.reduce((a, item) => a + item.kcalCalculated, 0);
+export function caloriesConsumedPerLog(log: FeedingLogResponse) {
+	return log.plateItems.reduce((a, item) => a + item.kcalCalculated, 0);
 }
 
 export function caloriesConsumedPercentage(

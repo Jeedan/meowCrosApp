@@ -1,12 +1,13 @@
 import Button from "@/components/Button";
 import FormInput from "@/components/forms/FormInput";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
-import { userProfile } from "@/data/dummy";
+import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AccountSettingsData, accountSettingsFormSchema } from "@shared/index";
+import { router } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { FieldPath, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
@@ -14,10 +15,18 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 // cancel and save will be icons
 // when cancel is hit set "editMode" to false and just showcase the standard UI
 export default function AccountScreen() {
+	const { data: session } = authClient.useSession();
+
+	if (!session) {
+		router.replace("/settings/signIn");
+	}
+
+	const user = session?.user;
+
 	// grab profile info from dummy data
 	const [profile, setProfile] = useState({
-		name: userProfile.name ?? "",
-		email: userProfile.email ?? "",
+		name: user?.name ?? "",
+		email: user?.email ?? "",
 		password: "",
 	});
 
@@ -35,7 +44,8 @@ export default function AccountScreen() {
 		"name" | "email" | "password" | null
 	>(null);
 
-	const { control, handleSubmit, resetField, getValues, trigger } =
+	// TODO: create Account Settings Patch Schema
+	const { control, resetField, getValues, trigger, setError } =
 		useForm<AccountSettingsData>({
 			defaultValues: {
 				name: profile.name ?? "",
@@ -53,9 +63,47 @@ export default function AccountScreen() {
 		if (!isValid) return;
 
 		const value = getValues(item.name);
+		const result = accountSettingsFormSchema.safeParse({
+			[item.name]: value,
+		});
+
+		if (!result.success) {
+			for (const issue of result.error.issues) {
+				const field = issue.path[0];
+
+				if (typeof field === "string") {
+					setError(field as FieldPath<AccountSettingsData>, {
+						type: "schema",
+						message: issue.message,
+					});
+				}
+			}
+			return;
+		}
+
+		const payload: AccountSettingsData = result.data;
+
+		// update user data via better auth
+		// if (payload.email !== profile.email) {
+		// 	const { error } = await authClient.changeEmail({
+		// 		newEmail: payload.email,
+		// 		callbackURL: "/dashboard", // to redirect after verification
+		// 	});
+		// 	console.error("change email failed:", error);
+		// }
+
+		// if (payload.password !== "") {
+		// 	const { data, error } = await authClient.changePassword({
+		// 		newPassword: payload.password, // required, The new password to set
+		// 		currentPassword: profile.password, // required, The current user password
+		// 		revokeOtherSessions: true, // When set to true, all other active sessions for this user will be invalidated
+		// 	});
+
+		// 	console.error("change password failed:", error);
+		// }
 
 		// save and close editing
-		console.log("save edit:", value);
+		console.log("save edit:", payload.name, payload.email);
 		setProfile((prev) => ({ ...prev, [item.name]: value }));
 		setEditingField(null);
 	}
