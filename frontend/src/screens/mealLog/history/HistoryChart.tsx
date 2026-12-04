@@ -1,5 +1,5 @@
 import { useAppFont } from "@/context/FontContext";
-import { DayHistory } from "@/data/dummy/dummyFeedingLogs";
+import { DayHistory } from "@/utils/meals/dayHistory";
 import { colors, spacing, typography } from "@/styles/global";
 import React, { useEffect, useRef } from "react";
 import {
@@ -268,6 +268,7 @@ const styles = StyleSheet.create({
 		width: "100%",
 		height: CHART_HEIGHT,
 		paddingHorizontal: spacing.sm,
+		marginVertical: spacing.md,
 	},
 
 	chartRow: {

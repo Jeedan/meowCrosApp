@@ -1,4 +1,4 @@
-import { createDayHistory, DayHistory } from "@/data/dummy/dummyFeedingLogs";
+import { createDayHistory, DayHistory } from "@/utils/meals/dayHistory";
 import { colors, spacing, typography } from "@/styles/global";
 import { StyleSheet, Text, View } from "react-native";
 import HistoryBarChart from "./history/HistoryChart";
@@ -10,24 +10,26 @@ import { daysAgo, getDayKey } from "@/utils/dateUtils";
 export default function HistoryScreen() {
 	const { cat: catProfile } = useCatProfile();
 
+	// always do n-1 because it starts at 0
+	const NUMBER_OF_DAYS = 7;
+	const dayCount = NUMBER_OF_DAYS - 1;
 	// startDate will be how far to go back
 	// endDate will be today
 	const today = new Date();
-	const pastDay = daysAgo(7);
+	const pastDay = daysAgo(dayCount);
 
-	const startDayKey = getDayKey(today);
-	const endDayKey = getDayKey(pastDay);
+	const startDayKey = getDayKey(pastDay);
+	const endDayKey = getDayKey(today);
 
+	// TODO: isLoading and isError
 	const { feedings: feedingLog } = useFeedings({
-		startDate: endDayKey,
-		endDate: startDayKey,
+		startDate: startDayKey,
+		endDate: endDayKey,
 	});
 
 	// get feedinglog from zustand
 	// get 7 dayHistory and pass it feedinglog
-	//const feedingLog = useFeedingLog((state) => state.feedingLog);
-	const dayHistory = createDayHistory(feedingLog, 7);
-	const numberOfDays = dayHistory.length;
+	const dayHistory = createDayHistory(feedingLog, NUMBER_OF_DAYS);
 	const calorieTarget = catProfile?.dailyCalorieTarget ?? 0;
 	const daysOnTarget = countDaysOnTarget(dayHistory, calorieTarget);
 	const dateRangeDisplay = formatDateRange(dayHistory);
@@ -37,6 +39,7 @@ export default function HistoryScreen() {
 		dayHistory: DayHistory[],
 		target: number,
 	): number {
+		if (target <= 0) return 0;
 		const leeWay = 0.1 * target;
 		const upperBounds = target + leeWay;
 		const lowerBounds = target - leeWay;
@@ -53,12 +56,12 @@ export default function HistoryScreen() {
 			}
 
 			daysOnTarget += 1;
-			console.log(
-				`calorie on target: `,
-				new Date(currentDay.date).toLocaleDateString(undefined, {
-					dateStyle: "medium",
-				}),
-			);
+			// console.log(
+			// 	`calorie on target: `,
+			// 	new Date(currentDay.date).toLocaleDateString(undefined, {
+			// 		dateStyle: "medium",
+			// 	}),
+			// );
 		}
 		return daysOnTarget;
 	}
@@ -119,7 +122,7 @@ export default function HistoryScreen() {
 			<HistoryBarChart data={dayHistory} targetCalories={calorieTarget} />
 
 			<Text style={styles.summary}>
-				{daysOnTarget} of {numberOfDays} days on target
+				{daysOnTarget} of {NUMBER_OF_DAYS} days on target
 			</Text>
 		</View>
 	);
