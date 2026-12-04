@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import HistoryBarChart from "./history/HistoryChart";
 import useFeedings from "@/hooks/feedingLogs/useFeedings";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
+import { daysAgo, getDayKey } from "@/utils/dateUtils";
 
 // TODO: update to use backend feedinglogs
 export default function HistoryScreen() {
@@ -12,15 +13,16 @@ export default function HistoryScreen() {
 	// startDate will be how far to go back
 	// endDate will be today
 	const today = new Date();
-	const pastDay = new Date(today.getDate() - 7);
-	const { feedings: feedingLog } = useFeedings({
-		startDate: pastDay.toISOString(),
-		endDate: today.toISOString(),
-	});
-	console.log("Past day: ", pastDay);
-	console.log("Today day: ", today);
+	const pastDay = daysAgo(7);
 
-	console.log("History Screen FeedingLog: ", feedingLog);
+	const startDayKey = getDayKey(today);
+	const endDayKey = getDayKey(pastDay);
+
+	const { feedings: feedingLog } = useFeedings({
+		startDate: endDayKey,
+		endDate: startDayKey,
+	});
+
 	// get feedinglog from zustand
 	// get 7 dayHistory and pass it feedinglog
 	//const feedingLog = useFeedingLog((state) => state.feedingLog);
