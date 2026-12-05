@@ -10,7 +10,14 @@ export const accountSettingsFormSchema = z.object({
 	password: z.string().min(8, { error: "Too short. Minimum 8 characters" }),
 });
 
+export const accountSettingsPatchSchema = accountSettingsFormSchema
+	.partial()
+	.refine((data) => Object.keys(data).length > 0, {
+		error: "At least one field must be provided",
+	});
+
 export type AccountSettingsData = z.infer<typeof accountSettingsFormSchema>;
+export type AccountSettingsPatch = z.infer<typeof accountSettingsPatchSchema>;
 
 // Cat Profile
 export const catProfileSettingsFormSchema = z.object({

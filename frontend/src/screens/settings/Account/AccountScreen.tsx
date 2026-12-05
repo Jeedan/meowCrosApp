@@ -3,8 +3,13 @@ import FormInput from "@/components/forms/FormInput";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
+import { queryKeys } from "@/utils/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AccountSettingsData, accountSettingsFormSchema } from "@shared/index";
+import {
+	AccountSettingsPatch,
+	accountSettingsPatchSchema,
+} from "@shared/index";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { FieldPath, useForm } from "react-hook-form";
@@ -16,25 +21,23 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 // when cancel is hit set "editMode" to false and just showcase the standard UI
 export default function AccountScreen() {
 	const { data: session } = authClient.useSession();
+	const queryClient = useQueryClient();
 
 	if (!session) {
 		router.replace("/settings/signIn");
+		//	return null;
 	}
 
 	const user = session?.user;
 
-	// grab profile info from dummy data
-	const [profile, setProfile] = useState({
-		name: user?.name ?? "",
-		email: user?.email ?? "",
-		password: "",
-	});
-
+	if (user === undefined) {
+		router.replace("/settings/signIn");
+	}
 	// TODO: hide password if the user signed up via email and password
 	// set to no password if they used oAUTH
 	const accountOptions = [
-		{ name: "name", label: "Name", text: profile.name },
-		{ name: "email", label: "Email", text: profile.email },
+		{ name: "name", label: "Name", text: user?.name },
+		{ name: "email", label: "Email", text: user?.email },
 		{ name: "password", label: "Password", text: "********" },
 	] as const;
 
@@ -46,13 +49,13 @@ export default function AccountScreen() {
 
 	// TODO: create Account Settings Patch Schema
 	const { control, resetField, getValues, trigger, setError } =
-		useForm<AccountSettingsData>({
+		useForm<AccountSettingsPatch>({
 			defaultValues: {
-				name: profile.name ?? "",
-				email: profile.email ?? "",
+				name: user?.name ?? "",
+				email: user?.email ?? "",
 				password: "",
 			},
-			resolver: zodResolver(accountSettingsFormSchema),
+			resolver: zodResolver(accountSettingsPatchSchema),
 		});
 
 	// manually validate each input with trigger
@@ -63,7 +66,7 @@ export default function AccountScreen() {
 		if (!isValid) return;
 
 		const value = getValues(item.name);
-		const result = accountSettingsFormSchema.safeParse({
+		const result = accountSettingsPatchSchema.safeParse({
 			[item.name]: value,
 		});
 
@@ -72,7 +75,7 @@ export default function AccountScreen() {
 				const field = issue.path[0];
 
 				if (typeof field === "string") {
-					setError(field as FieldPath<AccountSettingsData>, {
+					setError(field as FieldPath<AccountSettingsPatch>, {
 						type: "schema",
 						message: issue.message,
 					});
@@ -81,16 +84,39 @@ export default function AccountScreen() {
 			return;
 		}
 
-		const payload: AccountSettingsData = result.data;
+		const payload: AccountSettingsPatch = result.data;
 
-		// update user data via better auth
-		// if (payload.email !== profile.email) {
-		// 	const { error } = await authClient.changeEmail({
-		// 		newEmail: payload.email,
-		// 		callbackURL: "/dashboard", // to redirect after verification
-		// 	});
-		// 	console.error("change email failed:", error);
-		// }
+		if (item.name === "name") {
+			const { error: userUpdateError } = await authClient.updateUser({
+				name: payload.name,
+			});
+
+			if (userUpdateError) {
+				console.error("updated user failed: ", userUpdateError);
+				return;
+			}
+
+			// save and close editing
+			console.log("save edit:", payload.name);
+			setEditingField(null);
+		}
+
+		if (item.name === "email" && payload.email) {
+			if (payload.email === user?.email) return;
+			const { error: userEmailError } = await authClient.changeEmail({
+				newEmail: payload.email,
+				callbackURL: "/dashboard", // to redirect after verification
+			});
+
+			if (userEmailError) {
+				console.error("change email failed:", userEmailError);
+				return;
+			}
+
+			// save and close editing
+			console.log("save edit:", payload.email);
+			setEditingField(null);
+		}
 
 		// if (payload.password !== "") {
 		// 	const { data, error } = await authClient.changePassword({
@@ -101,15 +127,9 @@ export default function AccountScreen() {
 
 		// 	console.error("change password failed:", error);
 		// }
-
-		// save and close editing
-		console.log("save edit:", payload.name, payload.email);
-		setProfile((prev) => ({ ...prev, [item.name]: value }));
-		setEditingField(null);
 	}
 
 	// modal code
-	// TODO: update with proper values from ZOD and backend
 	const [pendingDelete, setPendingDelete] = useState<{
 		userId: string;
 	} | null>(null);
@@ -134,8 +154,29 @@ export default function AccountScreen() {
 	// TODO: send log out backend request
 	// sigOut / Log out
 	// need to send back userID as well
-	const logOut = () => {
-		console.log("logged out");
+	const signOut = async () => {
+		try {
+			const result = await authClient.signOut();
+
+			if (result.error) {
+				return console.error(
+					"Log out failed:",
+					JSON.stringify(result, null, 2),
+				);
+			}
+			queryClient.removeQueries({
+				queryKey: [
+					queryKeys.foods,
+					queryKeys.feedingLogs,
+					queryKeys.catProfile,
+					user?.id,
+				],
+			});
+			console.log("Log out:", JSON.stringify(result, null, 2));
+			router.replace("/settings/signIn");
+		} catch (err) {
+			console.error(err);
+		}
 	};
 
 	return (
@@ -197,7 +238,7 @@ export default function AccountScreen() {
 															item.name ===
 															"password"
 																? ""
-																: profile[
+																: user![
 																		item
 																			.name
 																	],
@@ -261,7 +302,7 @@ export default function AccountScreen() {
 					{/* Log out */}
 					<Button
 						style={[styles.securityButton, styles.logOutButton]}
-						onPress={() => logOut()}
+						onPress={() => signOut()}
 					>
 						<Text style={styles.logOutText}>Log out</Text>
 					</Button>

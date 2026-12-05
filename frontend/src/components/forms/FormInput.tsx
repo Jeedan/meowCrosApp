@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
 	},
 
 	inputs: {
+		minHeight: 44,
 		borderColor: colors.textSecondary,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderRadius: radius.sm,

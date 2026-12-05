@@ -32,29 +32,6 @@ export default function RootLayout() {
 		}
 	}, [fontReady]);
 
-	// remove/comment out SQLite after setting up tanstack
-	// Local SQLite database initialization
-	// useEffect(() => {
-	// 	if (error) {
-	// 		console.error("[Drizzle Migration Failed]", error);
-	// 		return;
-	// 	}
-
-	// 	if (!success) return;
-
-	// 	initializeAppData()
-	// 		.then(() => setDataReady(true))
-	// 		.catch((error) => {
-	// 			// TODO: add error Screen if database won't load, maybe a retry
-	// 			console.error(
-	// 				"[Drizzle SQLite] Data initialization failed",
-	// 				error,
-	// 			);
-	// 		});
-
-	// 	console.log("ENV TEST: ", process.env.EXPO_PUBLIC_BASE_URL);
-	// }, [success, error]);
-
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
 			<FontProvider onFontReady={handleFontReady}>
