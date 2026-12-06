@@ -16,6 +16,8 @@ export const colors = {
 	dismiss: "#555",
 	cardForeGround: "#414141",
 	border: "#383838",
+	skeleton: "#454545",
+	skeletonDarker: "#3A3A3A",
 } as const;
 
 export const dotSeparator = "•" as const;

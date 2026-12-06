@@ -20,6 +20,7 @@ import DashboardProgressBar from "@/components/dashboard/DashboardProgressBar";
 import { Ionicons } from "@expo/vector-icons";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import useFeedings from "@/hooks/feedingLogs/useFeedings";
+import DashboardLoading from "@/components/dashboard/DashboardLoading";
 
 export default function DashboardScreen() {
 	// load the cat
@@ -70,15 +71,10 @@ export default function DashboardScreen() {
 		);
 	}
 
-	// TODO: Replace with Loading Skeleton
-	const isCatLoaded = isCatProfileLoading || !catProfile;
-	const isFeedingLoaded = isFeedingsLoading || !todaysFeeding;
-	if (isCatLoaded || isFeedingLoaded) {
-		return (
-			<View style={[styles.emptyState, { flex: 1 }]}>
-				<Text style={styles.cardText}>Loading data...</Text>
-			</View>
-		);
+	const isCatFetching = isCatProfileLoading || !catProfile;
+	const isFeedingFetching = isFeedingsLoading || !todaysFeeding;
+	if (isCatFetching || isFeedingFetching) {
+		return <DashboardLoading />;
 	}
 
 	const isEmpty = todaysFeeding.length === 0;
