@@ -1,5 +1,6 @@
 import EmptyState from "@/components/EmptyState";
 import FoodLibraryList from "@/components/foodLibrary/FoodLibraryList";
+import FoodLoading from "@/components/foodLibrary/FoodLoading";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import useDeleteFood from "@/hooks/foods/useDeleteFood";
 import useFoods from "@/hooks/foods/useFoods";
@@ -16,8 +17,6 @@ export default function FoodLibraryScreen() {
 	// data from tanstack can be undefined if it is we send an empty array.
 	const foodLibrary = foods;
 	const isEmpty = foodLibrary.length === 0;
-
-	//const removeFood = useFoodLibrary((s) => s.removeFood);
 
 	// modal code
 	const [pendingDelete, setPendingDelete] = useState<{
@@ -50,20 +49,16 @@ export default function FoodLibraryScreen() {
 		} catch {}
 	}, [pendingDelete, removeFood]);
 
-	// TODO: Replace with a proper UI
+	// isLoading
 	if (isLoading) {
-		return (
-			<View style={styles.emptyContainer}>
-				<Text style={styles.loadingText}>Loading Foods...</Text>
-			</View>
-		);
+		return <FoodLoading />;
 	}
 
 	// TODO: Replace with a proper UI
 	if (isError) {
 		return (
 			<View style={styles.emptyContainer}>
-				<Text style={styles.loadingText}>
+				<Text style={styles.errorText}>
 					{error
 						? error.message
 						: "Something went wrong fetching the food library"}
@@ -121,7 +116,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 
-	loadingText: {
+	errorText: {
 		color: colors.text,
 		fontSize: typography.body,
 	},
