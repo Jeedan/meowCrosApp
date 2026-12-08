@@ -9,6 +9,7 @@ import EmptyState from "@/components/EmptyState";
 import { SelectedFoodItem } from "@/types/SelectedFood";
 import { router } from "expo-router";
 import useFoods from "@/hooks/foods/useFoods";
+import FoodLoading from "@/components/foodLibrary/FoodLoading";
 
 // TODO: add loading and is error states
 export default function FoodPickerScreen() {
@@ -53,11 +54,7 @@ export default function FoodPickerScreen() {
 
 	// TODO: Replace with a proper UI
 	if (isFoodLoading) {
-		return (
-			<View style={styles.emptyContainer}>
-				<Text style={styles.loadingText}>Loading Foods...</Text>
-			</View>
-		);
+		return <FoodLoading />;
 	}
 
 	// TODO: Replace with a proper UI
