@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/utils/constants";
 import { router } from "expo-router";
 import Button from "@/components/Button";
+import Toast from "react-native-toast-message";
 
 export default function SignIn() {
 	const [email, setEmail] = useState("");
@@ -22,13 +23,15 @@ export default function SignIn() {
 			});
 
 			if (result.error) {
+				showToast("Log in failed", `${result.error?.message}`);
+
 				return console.error(
 					"Log in failed:",
 					JSON.stringify(result, null, 2),
 				);
 			}
 
-			console.log("Log in:", JSON.stringify(result.data.user, null, 2));
+			// console.log("Log in:", JSON.stringify(result.data.user, null, 2));
 			router.replace("/(app)/(tabs)/dashboard");
 		} catch (err) {
 			console.error(err);
@@ -40,18 +43,32 @@ export default function SignIn() {
 			const result = await authClient.signOut();
 
 			if (result.error) {
+				showToast("Log out failed", `${result.error?.message}`);
 				return console.error(
 					"Log out failed:",
 					JSON.stringify(result, null, 2),
 				);
 			}
 			queryClient.removeQueries({
-				queryKey: [queryKeys.foods],
+				queryKey: [
+					queryKeys.foods,
+					queryKeys.feedingLogs,
+					queryKeys.catProfile,
+					queryKeys.notifications,
+				],
 			});
 			console.log("Log out:", JSON.stringify(result, null, 2));
 		} catch (err) {
 			console.error(err);
 		}
+	};
+
+	const showToast = async (title: string, msg: string) => {
+		Toast.show({
+			type: "error",
+			text1: title,
+			text2: msg,
+		});
 	};
 
 	if (session?.session) {

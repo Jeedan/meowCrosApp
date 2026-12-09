@@ -21,6 +21,8 @@ import { Ionicons } from "@expo/vector-icons";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import useFeedings from "@/hooks/feedingLogs/useFeedings";
 import DashboardLoading from "@/components/dashboard/DashboardLoading";
+import { useEffect } from "react";
+import Toast from "react-native-toast-message";
 
 export default function DashboardScreen() {
 	// load the cat
@@ -43,33 +45,29 @@ export default function DashboardScreen() {
 	} = useFeedings({
 		startDate: selectedDayKey,
 	});
-	// TODO: Replace with Error Toast
-	if (isCatProfileError) {
-		return (
-			<View style={[styles.emptyState, { flex: 1 }]}>
-				<Text style={styles.cardText}>
-					{catProfileError
-						? catProfileError.message
-						: "Something went wrong fetching the Cat Profile."}
-					...
-				</Text>
-			</View>
-		);
-	}
 
-	// TODO: Replace with Error Toast
-	if (isFeedingError) {
-		return (
-			<View style={[styles.emptyState, { flex: 1 }]}>
-				<Text style={styles.cardText}>
-					{feedingError
-						? feedingError.message
-						: "Something went wrong fetching Feeding logs."}
-					...
-				</Text>
-			</View>
-		);
-	}
+	useEffect(() => {
+		if (!isCatProfileError && !isFeedingError) return;
+		const defaultErrorMsg = "Something went wrong fetching data.";
+
+		const errors = [];
+		if (isCatProfileError) {
+			errors.push(catProfileError?.message ?? defaultErrorMsg);
+		}
+
+		if (isFeedingError) {
+			errors.push(feedingError?.message ?? defaultErrorMsg);
+		}
+
+		Toast.show({
+			type: "error",
+			text1: "Failed Dashboard loading",
+			text2: errors.join("\n"),
+			position: "bottom",
+			bottomOffset: 80,
+			animationConfig: { type: "spring", friction: 6, tension: 40 },
+		});
+	}, [isCatProfileError, catProfileError, isFeedingError, feedingError]);
 
 	const isCatFetching = isCatProfileLoading || !catProfile;
 	const isFeedingFetching = isFeedingsLoading || !todaysFeeding;

@@ -6,9 +6,7 @@ export default function RootLayout() {
 	return (
 		<Stack>
 			<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-
 			<Stack.Screen name="onboarding" options={{ headerShown: false }} />
-
 			<Stack.Screen
 				name="addmeal"
 				options={{
@@ -31,7 +29,6 @@ export default function RootLayout() {
 					headerTintColor: colors.text,
 				}}
 			/>
-
 			<Stack.Screen
 				name="foodpicker"
 				options={{
@@ -41,6 +38,17 @@ export default function RootLayout() {
 					headerTitleStyle: styles.titleStyle,
 					headerStyle: styles.headerStyle,
 					headerTintColor: colors.text,
+				}}
+			/>
+			<Stack.Screen
+				name="signIn"
+				options={{
+					title: "Sign in",
+					headerShown: true,
+					headerTitleStyle: styles.titleStyle,
+					headerStyle: styles.headerStyle,
+					headerTintColor: colors.text,
+					headerTitleAlign: "center",
 				}}
 			/>
 		</Stack>

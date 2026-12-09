@@ -22,24 +22,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 export default function AccountScreen() {
 	const { data: session } = authClient.useSession();
 	const queryClient = useQueryClient();
-
-	if (!session) {
-		router.replace("/settings/signIn");
-		//	return null;
-	}
-
 	const user = session?.user;
-
-	if (user === undefined) {
-		router.replace("/settings/signIn");
-	}
-	// TODO: hide password if the user signed up via email and password
-	// set to no password if they used oAUTH
-	const accountOptions = [
-		{ name: "name", label: "Name", text: user?.name },
-		{ name: "email", label: "Email", text: user?.email },
-		{ name: "password", label: "Password", text: "********" },
-	] as const;
 
 	// fields for individual editing
 	// null for normal display only
@@ -57,6 +40,41 @@ export default function AccountScreen() {
 			},
 			resolver: zodResolver(accountSettingsPatchSchema),
 		});
+	// modal code
+	const [pendingDelete, setPendingDelete] = useState<{
+		userId: string;
+	} | null>(null);
+
+	const requestDelete = useCallback((userId: string) => {
+		setPendingDelete({ userId });
+	}, []);
+
+	const dismissDelete = useCallback(() => {
+		setPendingDelete(null);
+	}, []);
+
+	const confirmDelete = useCallback(() => {
+		if (!pendingDelete) return;
+
+		// TODO: add deleteUser function
+		// replace null with the function in the depency array
+		console.log("sending delete request to the backend");
+		setPendingDelete(null);
+	}, [pendingDelete]);
+
+	// TODO: Show spinner or skeleton for a second
+	if (!session || user === undefined) {
+		// router.replace("/signIn");
+		return null;
+	}
+
+	// TODO: hide password if the user signed up via email and password
+	// set to no password if they used oAUTH
+	const accountOptions = [
+		{ name: "name", label: "Name", text: user?.name },
+		{ name: "email", label: "Email", text: user?.email },
+		{ name: "password", label: "Password", text: "********" },
+	] as const;
 
 	// manually validate each input with trigger
 	// otherwise we will set off zod errors requiring each fields error parsing
@@ -129,28 +147,6 @@ export default function AccountScreen() {
 		// }
 	}
 
-	// modal code
-	const [pendingDelete, setPendingDelete] = useState<{
-		userId: string;
-	} | null>(null);
-
-	const requestDelete = useCallback((userId: string) => {
-		setPendingDelete({ userId });
-	}, []);
-
-	const dismissDelete = useCallback(() => {
-		setPendingDelete(null);
-	}, []);
-
-	const confirmDelete = useCallback(() => {
-		if (!pendingDelete) return;
-
-		// TODO: add deleteUser function
-		// replace null with the function in the depency array
-		console.log("sending delete request to the backend");
-		setPendingDelete(null);
-	}, [pendingDelete]);
-
 	// TODO: send log out backend request
 	// sigOut / Log out
 	// need to send back userID as well
@@ -173,7 +169,7 @@ export default function AccountScreen() {
 				],
 			});
 			console.log("Log out:", JSON.stringify(result, null, 2));
-			router.replace("/settings/signIn");
+			router.replace("/signIn");
 		} catch (err) {
 			console.error(err);
 		}

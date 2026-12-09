@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import Toast from "react-native-toast-message";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -14,7 +15,13 @@ SplashScreen.preventAutoHideAsync();
 // keep outside of component in case of accidental recreation of the client
 // causing to rerenders
 // this way the same client survives re-renders
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			retry: 3,
+		},
+	},
+});
 
 export default function RootLayout() {
 	const [fontReady, setFontReady] = useState(false);
@@ -48,7 +55,6 @@ export default function RootLayout() {
 										},
 									}}
 								/>
-
 								<Stack.Screen
 									name="(app)"
 									options={{
@@ -59,6 +65,8 @@ export default function RootLayout() {
 									}}
 								/>
 							</Stack>
+
+							<Toast />
 						</QueryClientProvider>
 					</KeyboardProvider>
 				</ThemeProvider>

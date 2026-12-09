@@ -9,8 +9,7 @@ export default function Index() {
 	}
 
 	if (!session?.session) {
-		// TODO: send to sign in screen
-		return <Redirect href="/settings/signIn" />;
+		return <Redirect href="/(app)/signIn" />;
 	}
 
 	return <Redirect href="/dashboard" />;
