@@ -16,6 +16,7 @@ import React, { useState, useEffect } from "react";
 import { FieldPath, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import Toast from "react-native-toast-message";
 
 const genderOptions = [
 	{ label: "Male", value: "male" },
@@ -38,7 +39,12 @@ const goalOptions = [
 ];
 
 export default function CatProfileScreen() {
-	const { cat: catProfileData, isLoading, isError } = useCatProfile();
+	const {
+		cat: catProfileData,
+		isLoading,
+		isError: isCatProfileError,
+		error: catProfileError,
+	} = useCatProfile();
 
 	const updateCat = useUpdateCatProfile();
 
@@ -73,6 +79,25 @@ export default function CatProfileScreen() {
 			});
 		}
 	}, [reset, catProfileData]);
+
+	useEffect(() => {
+		if (!isCatProfileError) return;
+		const defaultErrorMsg = "Something went wrong fetching data.";
+
+		const errors = [];
+		if (isCatProfileError) {
+			errors.push(catProfileError?.message ?? defaultErrorMsg);
+		}
+
+		Toast.show({
+			type: "error",
+			text1: "Failed Dashboard loading",
+			text2: errors.join("\n"),
+			position: "bottom",
+			bottomOffset: 80,
+			animationConfig: { type: "spring", friction: 6, tension: 40 },
+		});
+	}, [isCatProfileError, catProfileError]);
 
 	// store whether we are editing a field or not
 	const [editingField, setEditingField] = useState<
@@ -151,14 +176,6 @@ export default function CatProfileScreen() {
 		return (
 			<View style={styles.centered}>
 				<Text style={styles.text}>Loading...</Text>
-			</View>
-		);
-	}
-
-	if (isError) {
-		return (
-			<View style={styles.centered}>
-				<Text style={styles.deleteText}>An Error occured...</Text>
 			</View>
 		);
 	}

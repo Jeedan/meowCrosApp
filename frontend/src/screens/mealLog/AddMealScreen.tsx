@@ -120,17 +120,6 @@ export default function AddMealScreen() {
 		return <EmptyPlateState onPress={onPressHandler} />;
 	}
 
-	// TODO: display error toast
-	if (createFeeding.isError) {
-		return (
-			<View style={{ flex: 1, backgroundColor: colors.background }}>
-				<Text style={styles.errorMessage}>
-					Could not create food...
-				</Text>
-			</View>
-		);
-	}
-
 	return (
 		<View style={styles.container}>
 			<View style={styles.content}>
@@ -216,10 +205,5 @@ const styles = StyleSheet.create({
 		color: colors.text,
 		fontSize: typography.body,
 		fontWeight: "600",
-	},
-
-	errorMessage: {
-		fontSize: typography.caption,
-		color: colors.alert,
 	},
 });

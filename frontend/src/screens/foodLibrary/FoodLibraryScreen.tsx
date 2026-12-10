@@ -4,14 +4,20 @@ import FoodLoading from "@/components/foodLibrary/FoodLoading";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import useDeleteFood from "@/hooks/foods/useDeleteFood";
 import useFoods from "@/hooks/foods/useFoods";
-import { colors, globalStyles, spacing, typography } from "@/styles/global";
-import { useCallback, useState } from "react";
+import { globalStyles, spacing } from "@/styles/global";
+import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 
 export default function FoodLibraryScreen() {
-	const { foods, isLoading, isError, error } = useFoods();
+	const {
+		foods,
+		isLoading: isFoodLoading,
+		isError: isFoodError,
+		error: foodError,
+	} = useFoods();
 	const removeFood = useDeleteFood();
 
 	// data from tanstack can be undefined if it is we send an empty array.
@@ -49,23 +55,22 @@ export default function FoodLibraryScreen() {
 		} catch {}
 	}, [pendingDelete, removeFood]);
 
-	// isLoading
-	if (isLoading) {
-		return <FoodLoading />;
-	}
+	useEffect(() => {
+		if (!isFoodError) return;
+		Toast.show({
+			type: "error",
+			text1: "Failed fetching Food data",
+			text2:
+				foodError?.message ??
+				"Something went wrong fetching the food library",
+			position: "bottom",
+			bottomOffset: 80,
+			animationConfig: { type: "spring", friction: 6, tension: 40 },
+		});
+	}, [isFoodError, foodError]);
 
-	// TODO: Replace with a proper UI
-	if (isError) {
-		return (
-			<View style={styles.emptyContainer}>
-				<Text style={styles.errorText}>
-					{error
-						? error.message
-						: "Something went wrong fetching the food library"}
-					...
-				</Text>
-			</View>
-		);
+	if (isFoodLoading) {
+		return <FoodLoading />;
 	}
 
 	if (isEmpty) {
@@ -114,10 +119,5 @@ const styles = StyleSheet.create({
 		flex: 1,
 		justifyContent: "center",
 		alignItems: "center",
-	},
-
-	errorText: {
-		color: colors.text,
-		fontSize: typography.body,
 	},
 });

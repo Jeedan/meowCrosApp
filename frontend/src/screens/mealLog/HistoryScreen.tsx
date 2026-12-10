@@ -6,7 +6,6 @@ import useFeedings from "@/hooks/feedingLogs/useFeedings";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import { daysAgo, getDayKey } from "@/utils/dateUtils";
 
-// TODO: update to use backend feedinglogs
 export default function HistoryScreen() {
 	const { cat: catProfile } = useCatProfile();
 

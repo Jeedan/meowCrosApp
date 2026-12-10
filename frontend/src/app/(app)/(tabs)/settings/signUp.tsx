@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View, TextInput, Button, Text } from "react-native";
 import { authClient } from "@/lib/auth-client";
 
+// TODO: Integrate into Onboarding
 export default function SignUp() {
 	const [email, setEmail] = useState("");
 	const [name, setName] = useState("");

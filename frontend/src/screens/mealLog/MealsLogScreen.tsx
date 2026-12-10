@@ -10,7 +10,7 @@ import {
 } from "@/utils/dateUtils";
 import { groupFeedingByHour } from "@/utils/groupFeedinglogs";
 import { router } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import MealsListRow, {
@@ -21,6 +21,7 @@ import { useSharedValue } from "react-native-reanimated";
 import useDeletePlate from "@/hooks/feedingLogs/useDeletePlate";
 import useFeedings from "@/hooks/feedingLogs/useFeedings";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
+import Toast from "react-native-toast-message";
 
 export default function MealsLogScreen() {
 	const deletePlateItem = useDeletePlate();
@@ -42,6 +43,23 @@ export default function MealsLogScreen() {
 	} = useFeedings({
 		startDate: selectedDayKey,
 	});
+
+	useEffect(() => {
+		if (!isFeedingError) return;
+
+		Toast.show({
+			type: "error",
+			text1: "Failed to fetch feedings",
+			text2: feedingError?.message ?? "Could not load feeding data.",
+			position: "bottom",
+			bottomOffset: 80,
+			animationConfig: {
+				type: "spring",
+				friction: 6,
+				tension: 40,
+			},
+		});
+	}, [isFeedingError, feedingError]);
 
 	const groupByHour = useMemo(() => {
 		return groupFeedingByHour(feedingLogs);
@@ -171,17 +189,6 @@ export default function MealsLogScreen() {
 		[requestDelete, openSwipeRowId],
 	);
 
-	// TODO: display error toast
-	if (deletePlateItem.isError) {
-		return (
-			<View style={{ flex: 1, backgroundColor: colors.background }}>
-				<Text style={styles.errorMessage}>
-					Could not delete the plate item...
-				</Text>
-			</View>
-		);
-	}
-
 	return (
 		<>
 			{/* Header 
@@ -221,17 +228,6 @@ export default function MealsLogScreen() {
 
 			{/* Meals */}
 			<View style={styles.scrollContainer}>
-				{/* TODO REPLACE WITH TOAST */}
-				{isFeedingError && (
-					<>
-						<Text style={styles.errorMessage}>
-							Could not load feeding logs.
-						</Text>
-						<Text style={styles.errorMessage}>
-							{feedingError?.message}
-						</Text>
-					</>
-				)}
 				<FlatList
 					initialNumToRender={4}
 					maxToRenderPerBatch={4}
@@ -333,15 +329,5 @@ const styles = StyleSheet.create({
 
 	textColor: {
 		color: colors.text,
-	},
-
-	errorMessage: {
-		fontSize: typography.caption,
-		color: colors.alert,
-	},
-
-	loadingText: {
-		color: colors.text,
-		fontSize: typography.body,
 	},
 });

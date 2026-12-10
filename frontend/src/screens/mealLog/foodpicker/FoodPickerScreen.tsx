@@ -1,7 +1,7 @@
 import Button from "@/components/Button";
 import { useSelectedFood } from "@/store/store";
 import { colors, globalStyles, spacing, typography } from "@/styles/global";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import FoodPickerItem from "./foodpickerItem";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,8 +10,8 @@ import { SelectedFoodItem } from "@/types/SelectedFood";
 import { router } from "expo-router";
 import useFoods from "@/hooks/foods/useFoods";
 import FoodLoading from "@/components/foodLibrary/FoodLoading";
+import Toast from "react-native-toast-message";
 
-// TODO: add loading and is error states
 export default function FoodPickerScreen() {
 	const {
 		foods: foodLibrary,
@@ -22,6 +22,23 @@ export default function FoodPickerScreen() {
 
 	const addSelectedFood = useSelectedFood((state) => state.addSelectedFood);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (!isFoodError) return;
+
+		Toast.show({
+			type: "error",
+			text1: "Failed to fetch feedings",
+			text2: foodError?.message ?? "Could not load feeding data.",
+			position: "bottom",
+			bottomOffset: 80,
+			animationConfig: {
+				type: "spring",
+				friction: 6,
+				tension: 40,
+			},
+		});
+	}, [isFoodError, foodError]);
 
 	const onPressHandler = (foodId: string) => {
 		setSelectedId(foodId);
@@ -55,20 +72,6 @@ export default function FoodPickerScreen() {
 	// TODO: Replace with a proper UI
 	if (isFoodLoading) {
 		return <FoodLoading />;
-	}
-
-	// TODO: Replace with a proper UI
-	if (isFoodError) {
-		return (
-			<View style={styles.emptyContainer}>
-				<Text style={styles.loadingText}>
-					{foodError
-						? foodError.message
-						: "Something went wrong fetching the food library"}
-					...
-				</Text>
-			</View>
-		);
 	}
 
 	if (isEmpty) {
@@ -144,10 +147,5 @@ const styles = StyleSheet.create({
 		position: "absolute",
 		bottom: 60,
 		right: 10,
-	},
-
-	loadingText: {
-		color: colors.text,
-		fontSize: typography.body,
 	},
 });

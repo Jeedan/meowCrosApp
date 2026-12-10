@@ -86,17 +86,6 @@ export default function AddFoodScreen() {
 		router.back();
 	};
 
-	// TODO: display error toast
-	if (createFood.isError) {
-		return (
-			<View style={{ flex: 1, backgroundColor: colors.background }}>
-				<Text style={styles.errorMessage}>
-					Could not create food...
-				</Text>
-			</View>
-		);
-	}
-
 	return (
 		<SafeAreaView style={globalStyles.scrollContainer} edges={["bottom"]}>
 			<KeyboardAvoidingView
