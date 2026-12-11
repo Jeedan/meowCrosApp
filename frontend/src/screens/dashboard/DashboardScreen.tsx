@@ -64,10 +64,19 @@ export default function DashboardScreen() {
 			text1: "Failed Dashboard loading",
 			text2: errors.join("\n"),
 			position: "bottom",
-			bottomOffset: 80,
+		bottomOffset: 80,
 			animationConfig: { type: "spring", friction: 6, tension: 40 },
 		});
 	}, [isCatProfileError, catProfileError, isFeedingError, feedingError]);
+
+	// TODO: create a fall back when registration was incomplete
+	// make the user create a cat profile for use.
+	// const { data: session } = authClient.useSession();
+	// useEffect(() => {
+	// 	if (session && !catProfile) {
+	// 		router.navigate("/(app)/onboarding");
+	// 	}
+	// }, [catProfile, session]);
 
 	const isCatFetching = isCatProfileLoading || !catProfile;
 	const isFeedingFetching = isFeedingsLoading || !todaysFeeding;

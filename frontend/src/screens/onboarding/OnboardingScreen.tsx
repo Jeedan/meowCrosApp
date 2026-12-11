@@ -15,6 +15,8 @@ import StepCatProfileScreen from "./StepCatProfileScreen";
 import Button from "@/components/Button";
 import StepNotificationsScreen from "./StepNotificationsScreen";
 import useCreateCatProfile from "@/hooks/catProfile/useCreateCatProfile";
+import { authClient } from "@/lib/auth-client";
+import Toast from "react-native-toast-message";
 
 export default function OnboardingScreen() {
 	const createCatProfile = useCreateCatProfile();
@@ -23,6 +25,7 @@ export default function OnboardingScreen() {
 
 	const [accountData, setAccountData] = useState<AccountFormData>({
 		email: "",
+		name: "",
 		password: "",
 		confirmPassword: "",
 	});
@@ -33,10 +36,67 @@ export default function OnboardingScreen() {
 		setCurrentTab(tab);
 	};
 
-	// TODO: update using better Auth
-	const onStepCompleteAccountForm = (data: AccountFormData) => {
+	const { data: session } = authClient.useSession();
+	// TODO: If a user session already exists
+	// set the current step to Cat Profile creation
+	// if a cat profile already exists
+	// set the step to notification settings
+	// if a user and a cat exists
+	// navigate to dashboard
+	const handleSignUp = async (data: AccountFormData) => {
+		try {
+			const result = await authClient.signUp.email({
+				email: data.email,
+				password: data.password,
+				name: data.name,
+			});
+			console.log("Signup response:", JSON.stringify(result, null, 2));
+
+			if (result.error) {
+				Toast.show({
+					type: "error",
+					text1: "Failed to Register User",
+					text2: result.error.message ?? "Sign up failed.",
+					position: "bottom",
+					bottomOffset: 80,
+					animationConfig: {
+						type: "spring",
+						friction: 6,
+						tension: 40,
+					},
+				});
+				return console.error(
+					"Sign up failed",
+					JSON.stringify(result.error, null, 2),
+				);
+			}
+
+			console.log(
+				"Signup successful:",
+				JSON.stringify(result.data, null, 2),
+			);
+			Toast.show({
+				type: "success",
+				text1: "Sign up success",
+				text2: "User successfully created.",
+				position: "bottom",
+				bottomOffset: 80,
+				animationConfig: {
+					type: "spring",
+					friction: 6,
+					tension: 40,
+				},
+			});
+		} catch (err) {
+			console.error("Signup request failed:", err);
+		}
+	};
+
+	// TODO: add a spinner to the button while its handling signup before continuing to Cat profile screen.
+	const onStepCompleteAccountForm = async (data: AccountFormData) => {
 		setAccountData(data);
-		console.log("Account:", accountData.email);
+		console.log("Creating Account:", accountData.email);
+		await handleSignUp(data);
 		navigateTab(OnboardingTabs.CATPROFILE_TAB);
 	};
 

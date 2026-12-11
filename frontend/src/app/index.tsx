@@ -9,7 +9,7 @@ export default function Index() {
 	}
 
 	if (!session?.session) {
-		return <Redirect href="/(app)/signIn" />;
+		return <Redirect href="/signIn" />;
 	}
 
 	return <Redirect href="/dashboard" />;

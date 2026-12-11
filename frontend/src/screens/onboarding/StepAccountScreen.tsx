@@ -1,5 +1,5 @@
 import { accountCreationFormSchema, AccountFormData } from "@shared/index";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useForm } from "react-hook-form";
 import { colors, globalStyles, spacing, typography } from "@/styles/global";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,9 +17,11 @@ export default function StepAccountScreen({
 }: StepAccountScreenProps) {
 	const router = useRouter();
 
+	// TODO: update the schema to match proper account registration
 	const { control, handleSubmit } = useForm<AccountFormData>({
 		defaultValues: {
 			email: "",
+			name: "",
 			password: "",
 			confirmPassword: "",
 		},
@@ -30,52 +32,63 @@ export default function StepAccountScreen({
 		<KeyboardAvoidingView
 			style={{ flex: 1, backgroundColor: colors.background }}
 			behavior={"padding"}
-			keyboardVerticalOffset={100}
+			keyboardVerticalOffset={50}
 		>
-			<View style={styles.container}>
-				<Text style={globalStyles.title}>Create your Account</Text>
+			<ScrollView
+				contentContainerStyle={styles.scrollContainer}
+				keyboardShouldPersistTaps="handled"
+			>
+				<View style={styles.container}>
+					<Text style={globalStyles.title}>Create your Account</Text>
 
-				<View style={styles.inputContainer}>
-					<FormInput
-						name="email"
-						label="Email"
-						placeholder="Enter Email"
-						control={control}
-					/>
-					<FormInput
-						name="password"
-						label="Password"
-						placeholder="Enter Password"
-						secureTextEntry={true}
-						control={control}
-					/>
-					<FormInput
-						name="confirmPassword"
-						label="Confirm Password"
-						placeholder="Confirm your Password"
-						secureTextEntry={true}
-						control={control}
-					/>
+					<View style={styles.inputContainer}>
+						<FormInput
+							name="name"
+							label="Name"
+							placeholder="Enter your Name"
+							control={control}
+						/>
+
+						<FormInput
+							name="email"
+							label="Email"
+							placeholder="Enter your Email"
+							control={control}
+						/>
+						<FormInput
+							name="password"
+							label="Password"
+							placeholder="Enter your Password"
+							secureTextEntry={true}
+							control={control}
+						/>
+						<FormInput
+							name="confirmPassword"
+							label="Confirm Password"
+							placeholder="Confirm your Password"
+							secureTextEntry={true}
+							control={control}
+						/>
+					</View>
+
+					{/* Submit button */}
+					<Button
+						accessibilityLabel="Create account button"
+						onPress={handleSubmit(onStepComplete)}
+					>
+						<Text style={styles.buttonText}>Create Account</Text>
+					</Button>
+
+					<View style={styles.haveAccountContainer}>
+						<Text style={styles.accountText}>
+							Already have an account?
+						</Text>
+						<Pressable onPress={() => router.replace("/signIn")}>
+							<Text style={styles.signIn}>Sign in</Text>
+						</Pressable>
+					</View>
 				</View>
-
-				{/* Submit button */}
-				<Button
-					accessibilityLabel="Create account button"
-					onPress={handleSubmit(onStepComplete)}
-				>
-					<Text style={styles.buttonText}>Create Account</Text>
-				</Button>
-
-				{/* TODO sign in with the backend when ready */}
-				<View style={styles.haveAccountContainer}>
-					<Text style={styles.accountText}>
-						Already have an account?
-					</Text>
-					<Pressable onPress={() => router.replace("/dashboard")}>
-						<Text style={styles.signIn}>Sign in</Text>
-					</Pressable>
-				</View>
-			</View>
+			</ScrollView>
 		</KeyboardAvoidingView>
 	);
 }
@@ -84,6 +97,12 @@ const styles = StyleSheet.create({
 	container: {
 		justifyContent: "center",
 		alignItems: "center",
+	},
+
+	scrollContainer: {
+		flexGrow: 1,
+		alignItems: "flex-start",
+		paddingBottom: spacing.xl,
 	},
 
 	inputContainer: {

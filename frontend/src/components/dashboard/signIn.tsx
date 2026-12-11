@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, TextInput, Text, Pressable, StyleSheet } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
@@ -15,6 +15,13 @@ export default function SignIn() {
 	const { data: session } = authClient.useSession();
 	const queryClient = useQueryClient();
 
+	useEffect(() => {
+		if (session?.session) {
+			router.navigate("/(app)/(tabs)/dashboard");
+		}
+	}, [session]);
+
+	// TODO: create sign in zod schema
 	const handleSignin = async () => {
 		try {
 			const result = await authClient.signIn.email({
@@ -136,7 +143,7 @@ export default function SignIn() {
 				<Text style={styles.accountText}>
 					Don&apos;t have an Account yet?
 				</Text>
-				<Pressable onPress={() => router.replace("/settings/signUp")}>
+				<Pressable onPress={() => router.replace("/onboarding")}>
 					<Text style={styles.signIn}>Sign in</Text>
 				</Pressable>
 			</View>

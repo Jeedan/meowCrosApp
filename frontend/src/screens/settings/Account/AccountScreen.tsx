@@ -3,14 +3,12 @@ import FormInput from "@/components/forms/FormInput";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
-import { queryKeys } from "@/utils/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	AccountSettingsPatch,
 	accountSettingsPatchSchema,
 } from "@shared/index";
 import { useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { FieldPath, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -61,12 +59,6 @@ export default function AccountScreen() {
 		console.log("sending delete request to the backend");
 		setPendingDelete(null);
 	}, [pendingDelete]);
-
-	// TODO: Show spinner or skeleton for a second
-	if (!session || user === undefined) {
-		// router.replace("/signIn");
-		return null;
-	}
 
 	// TODO: hide password if the user signed up via email and password
 	// set to no password if they used oAUTH
@@ -160,16 +152,11 @@ export default function AccountScreen() {
 					JSON.stringify(result, null, 2),
 				);
 			}
-			queryClient.removeQueries({
-				queryKey: [
-					queryKeys.foods,
-					queryKeys.feedingLogs,
-					queryKeys.catProfile,
-					user?.id,
-				],
-			});
+
+			queryClient.clear();
 			console.log("Log out:", JSON.stringify(result, null, 2));
-			router.replace("/signIn");
+			// router.dismissAll();
+			// router.replace("/signIn");
 		} catch (err) {
 			console.error(err);
 		}

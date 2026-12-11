@@ -1,8 +1,19 @@
+import { authClient } from "@/lib/auth-client";
 import { colors, typography } from "@/styles/global";
-import { Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 
 export default function RootLayout() {
+	const { data: session, isPending } = authClient.useSession();
+
+	if (isPending) {
+		return null;
+	}
+
+	if (!session?.session) {
+		return <Redirect href="/signIn" />;
+	}
+
 	return (
 		<Stack>
 			<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -40,7 +51,7 @@ export default function RootLayout() {
 					headerTintColor: colors.text,
 				}}
 			/>
-			<Stack.Screen
+			{/* <Stack.Screen
 				name="signIn"
 				options={{
 					title: "Sign in",
@@ -50,7 +61,7 @@ export default function RootLayout() {
 					headerTintColor: colors.text,
 					headerTitleAlign: "center",
 				}}
-			/>
+			/> */}
 		</Stack>
 	);
 }
