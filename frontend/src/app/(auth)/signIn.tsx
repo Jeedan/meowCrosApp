@@ -2,18 +2,15 @@ import { useEffect, useState } from "react";
 import { View, TextInput, Text, Pressable, StyleSheet } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/utils/constants";
 import { router } from "expo-router";
 import Button from "@/components/Button";
-import Toast from "react-native-toast-message";
+import { showToast } from "@/utils/toasts";
 
 export default function SignIn() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 
 	const { data: session } = authClient.useSession();
-	const queryClient = useQueryClient();
 
 	useEffect(() => {
 		if (session?.session) {
@@ -30,7 +27,7 @@ export default function SignIn() {
 			});
 
 			if (result.error) {
-				showToast("Log in failed", `${result.error?.message}`);
+				showToast("error", "Log in failed", `${result.error?.message}`);
 
 				return console.error(
 					"Log in failed:",
@@ -39,75 +36,11 @@ export default function SignIn() {
 			}
 
 			// console.log("Log in:", JSON.stringify(result.data.user, null, 2));
-			router.replace("/(app)/(tabs)/dashboard");
+			router.replace("/dashboard");
 		} catch (err) {
 			console.error(err);
 		}
 	};
-
-	const handleSignout = async () => {
-		try {
-			const result = await authClient.signOut();
-
-			if (result.error) {
-				showToast("Log out failed", `${result.error?.message}`);
-				return console.error(
-					"Log out failed:",
-					JSON.stringify(result, null, 2),
-				);
-			}
-			queryClient.removeQueries({
-				queryKey: [
-					queryKeys.foods,
-					queryKeys.feedingLogs,
-					queryKeys.catProfile,
-					queryKeys.notifications,
-				],
-			});
-			console.log("Log out:", JSON.stringify(result, null, 2));
-		} catch (err) {
-			console.error(err);
-		}
-	};
-
-	const showToast = async (title: string, msg: string) => {
-		Toast.show({
-			type: "error",
-			text1: title,
-			text2: msg,
-		});
-	};
-
-	if (session?.session) {
-		return (
-			<View
-				style={{
-					flex: 1,
-					justifyContent: "center",
-					alignItems: "center",
-					padding: 12,
-				}}
-			>
-				<Text
-					style={{
-						color: colors.text,
-						fontSize: 24,
-						marginBottom: 8,
-					}}
-				>
-					Welcome, {session?.user.name}
-				</Text>
-
-				<Button
-					style={styles.inputStyle}
-					accessibilityLabel="Log Out"
-					onPress={handleSignout}
-				>
-					<Text style={styles.buttonText}>Log Out</Text>
-				</Button>
-			</View>
-		);
-	}
 
 	return (
 		<View style={styles.container}>

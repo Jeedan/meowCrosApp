@@ -10,7 +10,7 @@ import { SelectedFoodItem } from "@/types/SelectedFood";
 import { router } from "expo-router";
 import useFoods from "@/hooks/foods/useFoods";
 import FoodLoading from "@/components/foodLibrary/FoodLoading";
-import Toast from "react-native-toast-message";
+import { showToast } from "@/utils/toasts";
 
 export default function FoodPickerScreen() {
 	const {
@@ -25,19 +25,11 @@ export default function FoodPickerScreen() {
 
 	useEffect(() => {
 		if (!isFoodError) return;
-
-		Toast.show({
-			type: "error",
-			text1: "Failed to fetch feedings",
-			text2: foodError?.message ?? "Could not load feeding data.",
-			position: "bottom",
-			bottomOffset: 80,
-			animationConfig: {
-				type: "spring",
-				friction: 6,
-				tension: 40,
-			},
-		});
+		showToast(
+			"error",
+			"Failed to fetch foods",
+			`${foodError?.message ?? "Could not load food data."}`,
+		);
 	}, [isFoodError, foodError]);
 
 	const onPressHandler = (foodId: string) => {

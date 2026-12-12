@@ -5,6 +5,7 @@ import FormSwitch from "@/components/forms/FormSwitch";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import useUpdateCatProfile from "@/hooks/catProfile/useUpdateCatProfile";
 import { colors, radius, spacing, typography } from "@/styles/global";
+import { showToast } from "@/utils/toasts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	CatProfilePatch,
@@ -16,7 +17,6 @@ import React, { useState, useEffect } from "react";
 import { FieldPath, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import Toast from "react-native-toast-message";
 
 const genderOptions = [
 	{ label: "Male", value: "male" },
@@ -88,15 +88,11 @@ export default function CatProfileScreen() {
 		if (isCatProfileError) {
 			errors.push(catProfileError?.message ?? defaultErrorMsg);
 		}
-
-		Toast.show({
-			type: "error",
-			text1: "Failed Dashboard loading",
-			text2: errors.join("\n"),
-			position: "bottom",
-			bottomOffset: 80,
-			animationConfig: { type: "spring", friction: 6, tension: 40 },
-		});
+		showToast(
+			"error",
+			"Failed loading Cat Profile",
+			`${errors.join("\n")}`,
+		);
 	}, [isCatProfileError, catProfileError]);
 
 	// store whether we are editing a field or not

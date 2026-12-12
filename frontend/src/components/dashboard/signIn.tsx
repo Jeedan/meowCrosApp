@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/utils/constants";
 import { router } from "expo-router";
 import Button from "@/components/Button";
-import Toast from "react-native-toast-message";
+import { showToast } from "@/utils/toasts";
 
 export default function SignIn() {
 	const [email, setEmail] = useState("");
@@ -30,7 +30,7 @@ export default function SignIn() {
 			});
 
 			if (result.error) {
-				showToast("Log in failed", `${result.error?.message}`);
+				showToast("error", "Log in failed", `${result.error?.message}`);
 
 				return console.error(
 					"Log in failed:",
@@ -50,7 +50,11 @@ export default function SignIn() {
 			const result = await authClient.signOut();
 
 			if (result.error) {
-				showToast("Log out failed", `${result.error?.message}`);
+				showToast(
+					"error",
+					"Log out failed",
+					`${result.error?.message}`,
+				);
 				return console.error(
 					"Log out failed:",
 					JSON.stringify(result, null, 2),
@@ -68,14 +72,6 @@ export default function SignIn() {
 		} catch (err) {
 			console.error(err);
 		}
-	};
-
-	const showToast = async (title: string, msg: string) => {
-		Toast.show({
-			type: "error",
-			text1: title,
-			text2: msg,
-		});
 	};
 
 	if (session?.session) {

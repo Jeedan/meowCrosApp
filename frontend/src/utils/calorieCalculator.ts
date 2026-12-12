@@ -1,4 +1,4 @@
-import type { CatProfileInput, FeedingLogResponse } from "@shared/index";
+import type { FeedingLogResponse } from "@shared/index";
 import { NutritionData } from "@shared/types/food";
 import { ASH_PERCENTAGE_DRY, ASH_PERCENTAGE_WET } from "./constants";
 // Lifestyle	Multiplier
@@ -7,61 +7,6 @@ import { ASH_PERCENTAGE_DRY, ASH_PERCENTAGE_WET } from "./constants";
 // Weight loss goal	RER × 0.8
 // Weight gain goal	RER × 1.2–1.4
 // Kitten (< 12 months)	RER × 2.5
-enum Multipliers {
-	NEUTERED_ADULT_INACTIVE_MULTIPLIER = 1.2,
-	INTACT_ADULT_MULTIPLIER = 1.4,
-	WEIGHT_LOSS_MULTIPLIER = 0.8,
-	WEIGHT_GAIN_MULTIPLIER = 1.3,
-	KITTEN_MULTIPLIER = 2.5,
-}
-
-function calculateRER(weight_kg: number, multiplier: Multipliers) {
-	const RER = 70 * Math.pow(weight_kg, 0.75);
-
-	return Math.round(RER * multiplier);
-}
-
-// TODO: add optional manual daily calorie limit
-// optionally pass in a manual multiplier as well
-// take it as a second parameter
-// check before isKitten
-// if a value is not 0 or "", use it
-// other wise move on through the RER calculations.
-export function calcTotalDailyCalories(catProfile: CatProfileInput) {
-	const isKitten = catProfile.ageMonths < 12;
-	if (isKitten) {
-		return calculateRER(catProfile.weightKg, Multipliers.KITTEN_MULTIPLIER);
-	} else {
-		switch (catProfile.goal) {
-			case "maintain":
-				if (catProfile.isNeutered) {
-					return calculateRER(
-						catProfile.weightKg,
-						Multipliers.NEUTERED_ADULT_INACTIVE_MULTIPLIER,
-					);
-				}
-				return calculateRER(
-					catProfile.weightKg,
-					Multipliers.INTACT_ADULT_MULTIPLIER,
-				);
-			case "lose":
-				return calculateRER(
-					catProfile.weightKg,
-					Multipliers.WEIGHT_LOSS_MULTIPLIER,
-				);
-			case "gain":
-				return calculateRER(
-					catProfile.weightKg,
-					Multipliers.WEIGHT_GAIN_MULTIPLIER,
-				);
-			default:
-				return calculateRER(
-					catProfile.weightKg,
-					Multipliers.NEUTERED_ADULT_INACTIVE_MULTIPLIER,
-				);
-		}
-	}
-}
 
 // Food 1 — Chicken & Rice Entree (Gravy)
 // Protein 11%, Fat 2%, Fiber 1.5%, Moisture 80%, Ash 2.7%

@@ -22,7 +22,7 @@ import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import useFeedings from "@/hooks/feedingLogs/useFeedings";
 import DashboardLoading from "@/components/dashboard/DashboardLoading";
 import { useEffect } from "react";
-import Toast from "react-native-toast-message";
+import { showToast } from "@/utils/toasts";
 
 export default function DashboardScreen() {
 	// load the cat
@@ -59,14 +59,11 @@ export default function DashboardScreen() {
 			errors.push(feedingError?.message ?? defaultErrorMsg);
 		}
 
-		Toast.show({
-			type: "error",
-			text1: "Failed Dashboard loading",
-			text2: errors.join("\n"),
-			position: "bottom",
-		bottomOffset: 80,
-			animationConfig: { type: "spring", friction: 6, tension: 40 },
-		});
+		showToast(
+			"error",
+			"Failed to fetch cat or feeding data",
+			errors.join("\n"),
+		);
 	}, [isCatProfileError, catProfileError, isFeedingError, feedingError]);
 
 	// TODO: create a fall back when registration was incomplete

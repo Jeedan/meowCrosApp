@@ -3,6 +3,7 @@ import FormInput from "@/components/forms/FormInput";
 import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
+import { showToast } from "@/utils/toasts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	AccountSettingsPatch,
@@ -28,7 +29,6 @@ export default function AccountScreen() {
 		"name" | "email" | "password" | null
 	>(null);
 
-	// TODO: create Account Settings Patch Schema
 	const { control, resetField, getValues, trigger, setError } =
 		useForm<AccountSettingsPatch>({
 			defaultValues: {
@@ -102,29 +102,38 @@ export default function AccountScreen() {
 			});
 
 			if (userUpdateError) {
+				showToast(
+					"error",
+					"Failed to update User",
+					`${userUpdateError.message ?? "Something went wrong updating user data."}`,
+				);
 				console.error("updated user failed: ", userUpdateError);
 				return;
 			}
 
 			// save and close editing
-			console.log("save edit:", payload.name);
 			setEditingField(null);
 		}
 
 		if (item.name === "email" && payload.email) {
-			if (payload.email === user?.email) return;
+			if (payload.email.toLowerCase() === user?.email.toLowerCase())
+				return;
 			const { error: userEmailError } = await authClient.changeEmail({
 				newEmail: payload.email,
 				callbackURL: "/dashboard", // to redirect after verification
 			});
 
 			if (userEmailError) {
+				showToast(
+					"error",
+					"Failed to update Email",
+					`${userEmailError.message ?? "Something went wrong updating user data."}`,
+				);
 				console.error("change email failed:", userEmailError);
 				return;
 			}
 
 			// save and close editing
-			console.log("save edit:", payload.email);
 			setEditingField(null);
 		}
 
@@ -147,6 +156,11 @@ export default function AccountScreen() {
 			const result = await authClient.signOut();
 
 			if (result.error) {
+				showToast(
+					"error",
+					"Failed to log out",
+					`${result.error.message ?? "Something went wrong."}`,
+				);
 				return console.error(
 					"Log out failed:",
 					JSON.stringify(result, null, 2),
@@ -155,8 +169,6 @@ export default function AccountScreen() {
 
 			queryClient.clear();
 			console.log("Log out:", JSON.stringify(result, null, 2));
-			// router.dismissAll();
-			// router.replace("/signIn");
 		} catch (err) {
 			console.error(err);
 		}

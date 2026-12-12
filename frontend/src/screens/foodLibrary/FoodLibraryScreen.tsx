@@ -5,11 +5,11 @@ import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
 import useDeleteFood from "@/hooks/foods/useDeleteFood";
 import useFoods from "@/hooks/foods/useFoods";
 import { globalStyles, spacing } from "@/styles/global";
+import { showToast } from "@/utils/toasts";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Toast from "react-native-toast-message";
 
 export default function FoodLibraryScreen() {
 	const {
@@ -57,16 +57,11 @@ export default function FoodLibraryScreen() {
 
 	useEffect(() => {
 		if (!isFoodError) return;
-		Toast.show({
-			type: "error",
-			text1: "Failed fetching Food data",
-			text2:
-				foodError?.message ??
-				"Something went wrong fetching the food library",
-			position: "bottom",
-			bottomOffset: 80,
-			animationConfig: { type: "spring", friction: 6, tension: 40 },
-		});
+		showToast(
+			"error",
+			"Failed to fetch foods",
+			`${foodError?.message ?? "Could not load food data."}`,
+		);
 	}, [isFoodError, foodError]);
 
 	if (isFoodLoading) {
@@ -80,6 +75,7 @@ export default function FoodLibraryScreen() {
 			</View>
 		);
 	}
+
 	return (
 		<>
 			<SafeAreaView style={globalStyles.scrollContainer} edges={["top"]}>

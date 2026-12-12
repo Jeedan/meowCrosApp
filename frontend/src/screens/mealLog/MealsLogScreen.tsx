@@ -21,7 +21,7 @@ import { useSharedValue } from "react-native-reanimated";
 import useDeletePlate from "@/hooks/feedingLogs/useDeletePlate";
 import useFeedings from "@/hooks/feedingLogs/useFeedings";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
-import Toast from "react-native-toast-message";
+import { showToast } from "@/utils/toasts";
 
 export default function MealsLogScreen() {
 	const deletePlateItem = useDeletePlate();
@@ -46,19 +46,11 @@ export default function MealsLogScreen() {
 
 	useEffect(() => {
 		if (!isFeedingError) return;
-
-		Toast.show({
-			type: "error",
-			text1: "Failed to fetch feedings",
-			text2: feedingError?.message ?? "Could not load feeding data.",
-			position: "bottom",
-			bottomOffset: 80,
-			animationConfig: {
-				type: "spring",
-				friction: 6,
-				tension: 40,
-			},
-		});
+		showToast(
+			"error",
+			"Failed to fetch feedings",
+			`${feedingError?.message ?? "Could not load feeding data."}`,
+		);
 	}, [isFeedingError, feedingError]);
 
 	const groupByHour = useMemo(() => {

@@ -1,3 +1,4 @@
+import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import { authClient } from "@/lib/auth-client";
 import { colors, typography } from "@/styles/global";
 import { Redirect, Stack } from "expo-router";
@@ -5,6 +6,13 @@ import { StyleSheet } from "react-native";
 
 export default function RootLayout() {
 	const { data: session, isPending } = authClient.useSession();
+
+	const {
+		cat,
+		isLoading: isCatProfileLoading,
+		isError: isCatProfileError,
+		error: isCatError,
+	} = useCatProfile();
 
 	if (isPending) {
 		return null;
@@ -14,10 +22,25 @@ export default function RootLayout() {
 		return <Redirect href="/signIn" />;
 	}
 
+	// TODO: Check if we have a cat or not
+	// send to onboarding if we do not
+	if (isCatProfileLoading) {
+		return null;
+	}
+
+	if (isCatProfileError) {
+		return null;
+	}
+
+	if (session.session) {
+		if (!cat) {
+			return <Redirect href="/onboarding" />;
+		}
+	}
+
 	return (
 		<Stack>
 			<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-			<Stack.Screen name="onboarding" options={{ headerShown: false }} />
 			<Stack.Screen
 				name="addmeal"
 				options={{
@@ -51,17 +74,6 @@ export default function RootLayout() {
 					headerTintColor: colors.text,
 				}}
 			/>
-			{/* <Stack.Screen
-				name="signIn"
-				options={{
-					title: "Sign in",
-					headerShown: true,
-					headerTitleStyle: styles.titleStyle,
-					headerStyle: styles.headerStyle,
-					headerTintColor: colors.text,
-					headerTitleAlign: "center",
-				}}
-			/> */}
 		</Stack>
 	);
 }

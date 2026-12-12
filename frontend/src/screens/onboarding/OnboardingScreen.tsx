@@ -1,5 +1,5 @@
 import { colors, globalStyles, spacing, typography } from "@/styles/global";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { OnboardingTabs } from "@/utils/constants";
@@ -16,7 +16,7 @@ import Button from "@/components/Button";
 import StepNotificationsScreen from "./StepNotificationsScreen";
 import useCreateCatProfile from "@/hooks/catProfile/useCreateCatProfile";
 import { authClient } from "@/lib/auth-client";
-import Toast from "react-native-toast-message";
+import { showToast } from "@/utils/toasts";
 
 export default function OnboardingScreen() {
 	const createCatProfile = useCreateCatProfile();
@@ -43,6 +43,15 @@ export default function OnboardingScreen() {
 	// set the step to notification settings
 	// if a user and a cat exists
 	// navigate to dashboard
+
+	useEffect(() => {
+		if (!session?.session || !session.user) return;
+
+		// TODO: check if the user has a cat
+		navigateTab(OnboardingTabs.CATPROFILE_TAB);
+	}, [session]);
+
+	// TODO: move into its own file
 	const handleSignUp = async (data: AccountFormData) => {
 		try {
 			const result = await authClient.signUp.email({
@@ -53,47 +62,34 @@ export default function OnboardingScreen() {
 			console.log("Signup response:", JSON.stringify(result, null, 2));
 
 			if (result.error) {
-				Toast.show({
-					type: "error",
-					text1: "Failed to Register User",
-					text2: result.error.message ?? "Sign up failed.",
-					position: "bottom",
-					bottomOffset: 80,
-					animationConfig: {
-						type: "spring",
-						friction: 6,
-						tension: 40,
-					},
-				});
-				return console.error(
-					"Sign up failed",
-					JSON.stringify(result.error, null, 2),
+				showToast(
+					"error",
+					"Failed to Register User",
+					`${result.error.message ?? "Sign up failed."}`,
 				);
+				return false;
 			}
 
 			console.log(
 				"Signup successful:",
 				JSON.stringify(result.data, null, 2),
 			);
-			Toast.show({
-				type: "success",
-				text1: "Sign up success",
-				text2: "User successfully created.",
-				position: "bottom",
-				bottomOffset: 80,
-				animationConfig: {
-					type: "spring",
-					friction: 6,
-					tension: 40,
-				},
-			});
+			showToast(
+				"success",
+				"Successfully Signed up",
+				`User successfully created`,
+			);
+			return true;
 		} catch (err) {
 			console.error("Signup request failed:", err);
+			return false;
 		}
 	};
 
 	// TODO: add a spinner to the button while its handling signup before continuing to Cat profile screen.
 	const onStepCompleteAccountForm = async (data: AccountFormData) => {
+		const success = await handleSignUp(data);
+		if (!success) return;
 		setAccountData(data);
 		console.log("Creating Account:", accountData.email);
 		await handleSignUp(data);

@@ -16,6 +16,7 @@ type CreateMealInput = {
 	items: CreateMealItem[];
 };
 
+// TODO Legacy for Dummy data
 export function createMeal(input: CreateMealInput): FeedingLog {
 	const plate: PlateItem[] = input.items.map((item) => ({
 		id: randomUUID(),

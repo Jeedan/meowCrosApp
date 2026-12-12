@@ -3,7 +3,6 @@ import type { NutritionData } from "../../../shared/types/food.ts";
 
 export const ASH_PERCENTAGE_WET = 1.5;
 export const ASH_PERCENTAGE_DRY = 2;
-
 const Multipliers = {
 	NEUTERED_ADULT_INACTIVE_MULTIPLIER: 1.2,
 	INTACT_ADULT_MULTIPLIER: 1.4,
@@ -14,12 +13,21 @@ const Multipliers = {
 
 type Multiplier = (typeof Multipliers)[keyof typeof Multipliers];
 
+// Lifestyle	Multiplier
+// Neutered adult (inactive)	RER × 1.2
+// Intact adult	RER × 1.4
+// Weight loss goal	RER × 0.8
+// Weight gain goal	RER × 1.2–1.4
+// Kitten (< 12 months)	RER × 2.5
 function calculateRER(weightKg: number, multiplier: Multiplier) {
 	const RER = 70 * Math.pow(weightKg, 0.75);
 
 	return Math.round(RER * multiplier);
 }
-
+// Food 1 — Chicken & Rice Entree (Gravy)
+// Protein 11%, Fat 2%, Fiber 1.5%, Moisture 80%, Ash 2.7%
+// Carbs = 100 − 11 − 2 − 1.5 − 80 − 2.7 = 2.8%
+// 2.8%kcal/100g = (11×3.5) + (2×8.5) + (2.8×3.5) = 38.5 + 17 + 9.8 = ≈65kcal/100g
 export function calcTotalDailyCalories(cat: CatProfileData) {
 	if (cat.dailyCalorieTargetOverride != null) {
 		return cat.dailyCalorieTargetOverride;

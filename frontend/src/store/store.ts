@@ -2,13 +2,13 @@ import { SelectedFoodItem } from "@/types/SelectedFood";
 import { FeedingLog } from "@shared/types/meal";
 import { FoodItem } from "@shared/types/food";
 import { create } from "zustand";
-import { getFoods, insertFood, deleteFood } from "@/database/foodQueries";
-import {
-	deleteFeedingLog,
-	deletePlateItem,
-	getFeedingLogs,
-	insertFeedingLog,
-} from "@/database/feedingLogQueries";
+// import { getFoods, insertFood, deleteFood } from "@/database/foodQueries";
+// import {
+// 	deleteFeedingLog,
+// 	deletePlateItem,
+// 	getFeedingLogs,
+// 	insertFeedingLog,
+// } from "@/database/feedingLogQueries";
 
 type FoodState = {
 	foodLibrary: FoodItem[];
@@ -27,18 +27,18 @@ export const useFoodLibrary = create<FoodState & FoodActions>()((set) => ({
 	foodLibrary: [],
 	isFoodLibraryLoaded: false,
 	loadFoods: async () => {
-		const foods = await getFoods();
+		// const foods = await getFoods();
 		set({
-			foodLibrary: foods,
+			foodLibrary: [],
 			isFoodLibraryLoaded: true,
 		});
 	},
 	addFood: async (food: FoodItem) => {
-		await insertFood(food);
+		// await insertFood(food);
 		set((state) => ({ foodLibrary: [...state.foodLibrary, food] }));
 	},
 	removeFood: async (id: string) => {
-		await deleteFood(id);
+		// await deleteFood(id);
 		set((state) => ({
 			foodLibrary: state.foodLibrary.filter((food) => food.id !== id),
 		}));
@@ -64,15 +64,15 @@ export const useFeedingLog = create<FeedingState & FeedingActions>()((set) => ({
 	feedingLog: [],
 	isFeedingLogLoaded: false,
 	loadFeedingLogs: async () => {
-		const logs = await getFeedingLogs();
+		//const logs = await getFeedingLogs();
 
 		set({
-			feedingLog: [...logs],
+			feedingLog: [],
 			isFeedingLogLoaded: true,
 		});
 	},
 	addMeal: async (log: FeedingLog) => {
-		await insertFeedingLog(log);
+		//await insertFeedingLog(log);
 
 		set((state) => ({
 			feedingLog: [...state.feedingLog, log].sort(
@@ -81,14 +81,14 @@ export const useFeedingLog = create<FeedingState & FeedingActions>()((set) => ({
 		}));
 	},
 	removeFeeding: async (id: string) => {
-		await deleteFeedingLog(id);
+		//await deleteFeedingLog(id);
 
 		set((state) => ({
 			feedingLog: state.feedingLog.filter((s) => s.id !== id),
 		}));
 	},
 	removePlateItem: async (feedingLogId: string, plateItemId: string) => {
-		await deletePlateItem(feedingLogId, plateItemId);
+		//await deletePlateItem(feedingLogId, plateItemId);
 		set((state) => ({
 			feedingLog: state.feedingLog.flatMap((log) => {
 				if (log.id !== feedingLogId) {

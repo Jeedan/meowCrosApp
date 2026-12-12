@@ -16,6 +16,8 @@ export default function RootLayout() {
 					headerTitleAlign: "center",
 				}}
 			/>
+
+			<Stack.Screen name="onboarding" options={{ headerShown: false }} />
 		</Stack>
 	);
 }
