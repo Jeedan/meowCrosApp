@@ -1,6 +1,6 @@
 import { colors, globalStyles, spacing, typography } from "@/styles/global";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { OnboardingTabs } from "@/utils/constants";
 import OnboardingStep from "@/components/OnboardingStep";
@@ -12,24 +12,26 @@ import {
 } from "@shared/index";
 import { useRouter } from "expo-router";
 import StepCatProfileScreen from "./StepCatProfileScreen";
-import Button from "@/components/Button";
 import StepNotificationsScreen from "./StepNotificationsScreen";
 import useCreateCatProfile from "@/hooks/catProfile/useCreateCatProfile";
 import { authClient } from "@/lib/auth-client";
 import { showToast } from "@/utils/toasts";
+import useCatProfile from "@/hooks/catProfile/useCatProfile";
+import ErrorScreen from "@/components/ErrorScreen";
+import LoadingSpinner from "@/components/loading/LoadingSpinner";
 
 export default function OnboardingScreen() {
+	const {
+		cat: catProfile,
+		isLoading: isCatProfileLoading,
+		isError: isCatProfileError,
+		refetch: refetchCatProfile,
+		isFetching: isCatFetching,
+	} = useCatProfile();
 	const createCatProfile = useCreateCatProfile();
+	const [creatingAccount, setCreatingAccount] = useState(false);
 
 	const [currentTab, setCurrentTab] = useState(OnboardingTabs.ACCOUNT_TAB);
-
-	const [accountData, setAccountData] = useState<AccountFormData>({
-		email: "",
-		name: "",
-		password: "",
-		confirmPassword: "",
-	});
-
 	const router = useRouter();
 
 	const navigateTab = (tab: OnboardingTabs) => {
@@ -37,23 +39,41 @@ export default function OnboardingScreen() {
 	};
 
 	const { data: session } = authClient.useSession();
-	// TODO: If a user session already exists
-	// set the current step to Cat Profile creation
-	// if a cat profile already exists
-	// set the step to notification settings
-	// if a user and a cat exists
-	// navigate to dashboard
 
 	useEffect(() => {
-		if (!session?.session || !session.user) return;
+		if (
+			!session?.session ||
+			!session.user ||
+			isCatProfileLoading ||
+			isCatProfileError
+		)
+			return;
 
-		// TODO: check if the user has a cat
-		navigateTab(OnboardingTabs.CATPROFILE_TAB);
-	}, [session]);
+		if (!catProfile) {
+			// TODO: check if the user has a cat
+			navigateTab(OnboardingTabs.CATPROFILE_TAB);
+		} else {
+			navigateTab(OnboardingTabs.NOTIFICATIONS_TAB);
+		}
+	}, [session, catProfile, isCatProfileLoading, isCatProfileError]);
+
+	if (isCatProfileLoading) {
+		return <LoadingSpinner message="Fetching Cat Profile..." />;
+	}
+
+	if (isCatProfileError) {
+		return (
+			<ErrorScreen
+				onRetry={() => void refetchCatProfile()}
+				isRetrying={isCatFetching}
+			/>
+		);
+	}
 
 	// TODO: move into its own file
 	const handleSignUp = async (data: AccountFormData) => {
 		try {
+			setCreatingAccount(true);
 			const result = await authClient.signUp.email({
 				email: data.email,
 				password: data.password,
@@ -67,6 +87,8 @@ export default function OnboardingScreen() {
 					"Failed to Register User",
 					`${result.error.message ?? "Sign up failed."}`,
 				);
+
+				setCreatingAccount(false);
 				return false;
 			}
 
@@ -79,10 +101,13 @@ export default function OnboardingScreen() {
 				"Successfully Signed up",
 				`User successfully created`,
 			);
+
 			return true;
 		} catch (err) {
 			console.error("Signup request failed:", err);
 			return false;
+		} finally {
+			setCreatingAccount(false);
 		}
 	};
 
@@ -90,13 +115,10 @@ export default function OnboardingScreen() {
 	const onStepCompleteAccountForm = async (data: AccountFormData) => {
 		const success = await handleSignUp(data);
 		if (!success) return;
-		setAccountData(data);
-		console.log("Creating Account:", accountData.email);
-		await handleSignUp(data);
+		console.log("Creating Account:", data.email);
 		navigateTab(OnboardingTabs.CATPROFILE_TAB);
 	};
 
-	// Todo store cat data
 	const onStepCompleteCatProfileForm = async (data: CatProfileInput) => {
 		try {
 			await createCatProfile.mutateAsync(data);
@@ -107,7 +129,7 @@ export default function OnboardingScreen() {
 		}
 	};
 
-	// Todo store notifications data
+	// Todo store notifications data when backend is done
 	const onStepCompleteNotificationsForm = (data: NotificationFormOutput) => {
 		console.log("reminders set");
 		console.log(`startTime: ${data.startTime}`);
@@ -116,51 +138,29 @@ export default function OnboardingScreen() {
 		router.replace("/dashboard");
 	};
 
-	const onSkipNotificationsForm = () => {
-		const withDefaults: NotificationFormOutput = {
-			startTime: "07:00",
-			endTime: "23:59",
-			intervalMinutes: 300,
-		};
-
-		console.log("skipping notification with defaults");
-		onStepCompleteNotificationsForm(withDefaults);
-	};
-
 	const handleFormSwitch = () => {
 		switch (currentTab) {
 			case OnboardingTabs.ACCOUNT_TAB:
 				return (
 					<StepAccountScreen
+						loading={creatingAccount}
 						onStepComplete={onStepCompleteAccountForm}
 					/>
 				);
 			case OnboardingTabs.CATPROFILE_TAB:
 				return (
 					<StepCatProfileScreen
+						loading={createCatProfile.isPending}
 						onStepComplete={onStepCompleteCatProfileForm}
 						navigateTab={navigateTab}
 					/>
 				);
 			case OnboardingTabs.NOTIFICATIONS_TAB:
 				return (
-					<>
-						<StepNotificationsScreen
-							onStepComplete={onStepCompleteNotificationsForm}
-							navigateTab={navigateTab}
-						/>
-						<View style={styles.skipButtonContainer}>
-							<Button
-								accessibilityLabel="Skip"
-								onPress={onSkipNotificationsForm}
-								style={styles.skipButton}
-							>
-								<Text style={styles.buttonText}>
-									Skip Notifications
-								</Text>
-							</Button>
-						</View>
-					</>
+					<StepNotificationsScreen
+						onStepComplete={onStepCompleteNotificationsForm}
+						navigateTab={navigateTab}
+					/>
 				);
 			default:
 				return null;

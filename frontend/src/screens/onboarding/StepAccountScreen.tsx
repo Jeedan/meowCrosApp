@@ -9,10 +9,12 @@ import { useRouter } from "expo-router";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 type StepAccountScreenProps = {
+	loading: boolean;
 	onStepComplete: (data: AccountFormData) => void;
 };
 
 export default function StepAccountScreen({
+	loading,
 	onStepComplete,
 }: StepAccountScreenProps) {
 	const router = useRouter();
@@ -75,6 +77,8 @@ export default function StepAccountScreen({
 					<Button
 						accessibilityLabel="Create account button"
 						onPress={handleSubmit(onStepComplete)}
+						loading={loading}
+						style={styles.inputStyle}
 					>
 						<Text style={styles.buttonText}>Create Account</Text>
 					</Button>
@@ -95,6 +99,8 @@ export default function StepAccountScreen({
 
 const styles = StyleSheet.create({
 	container: {
+		flex: 1,
+		width: "100%",
 		justifyContent: "center",
 		alignItems: "center",
 	},
@@ -135,5 +141,7 @@ const styles = StyleSheet.create({
 		fontWeight: "bold",
 	},
 
-	inputStyle: {},
+	inputStyle: {
+		width: 250,
+	},
 });

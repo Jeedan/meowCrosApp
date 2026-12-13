@@ -32,7 +32,7 @@ function createFeedingLog(days: number) {
 				id: randomUUID(),
 				userId: "13",
 				// to get randomized timestamps for each feeding per day
-				// TODO: instead of random time, make it a random start time of 7-9am
+				// instead of random time, make it a random start time of 7-9am
 				// then every 2-3 hour intervals afterwards
 				// ending at 23:59
 				loggedAt: randomTimestamp(i),
@@ -41,7 +41,7 @@ function createFeedingLog(days: number) {
 			feedingLog.push(log);
 		}
 	}
-	// TODO: return feeding log sorted by hours and minutes
+	// return feeding log sorted by hours and minutes
 	return feedingLog.sort(
 		(a, b) => a.loggedAt.getHours() - b.loggedAt.getHours(),
 	);

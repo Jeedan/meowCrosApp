@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
+import { ApiError } from "@/utils/errors/ApiError";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,10 +16,20 @@ SplashScreen.preventAutoHideAsync();
 // keep outside of component in case of accidental recreation of the client
 // causing to rerenders
 // this way the same client survives re-renders
+// we check if the error is 401 or 403 to not retry unauthorized requests.
 const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
-			retry: 3,
+			retry: (failureCount, error) => {
+				if (
+					error instanceof ApiError &&
+					[401, 403].includes(error.statusCode)
+				) {
+					return false;
+				}
+
+				return failureCount < 3;
+			},
 		},
 	},
 });

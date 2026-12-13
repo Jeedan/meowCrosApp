@@ -25,7 +25,6 @@ export default function PlateList({
 	remove,
 }: PlateListProps) {
 	// modal code
-	// todo update with proper values from ZOD and backend
 	const [pendingDelete, setPendingDelete] = useState<{
 		plateId: number;
 	} | null>(null);

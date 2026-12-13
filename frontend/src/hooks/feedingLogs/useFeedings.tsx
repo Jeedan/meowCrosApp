@@ -9,7 +9,7 @@ type FeedingDateParams = {
 	endDate?: string;
 };
 
-// TODO: pass a date
+// pass a date
 // "http://localhost:3000/api/v1/feedings?timezone=Europe%2FIstanbul&from=2026-11-22&to=2026-11-30"
 async function getFeedings(date: FeedingDateParams) {
 	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;

@@ -7,6 +7,7 @@ import {
 	StyleSheet,
 	ViewStyle,
 } from "react-native";
+import LoadingSpinner from "./loading/LoadingSpinner";
 
 type ButtonProps = {
 	children: ReactNode;
@@ -15,16 +16,20 @@ type ButtonProps = {
 	disabled?: boolean;
 	accessibilityRole?: AccessibilityRole | undefined;
 	accessibilityLabel?: string;
+	loading?: boolean;
 };
 
 export default function Button({
 	children,
 	style,
 	disabled = false,
+	loading = false,
 	accessibilityRole,
 	accessibilityLabel,
 	onPress,
 }: ButtonProps) {
+	const isDisabled = disabled || loading;
+
 	return (
 		<Pressable
 			style={({ pressed }) => [
@@ -32,15 +37,19 @@ export default function Button({
 				styles.active,
 				pressed && styles.buttonPressed,
 				style,
-				disabled && styles.disabled,
+				isDisabled && styles.disabled,
 			]}
 			onPress={onPress}
 			accessibilityRole={accessibilityRole}
 			accessibilityLabel={accessibilityLabel}
-			disabled={disabled}
+			disabled={loading}
 			hitSlop={8}
 		>
-			{children}
+			{loading ? (
+				<LoadingSpinner color={colors.text} size={"small"} />
+			) : (
+				children
+			)}
 		</Pressable>
 	);
 }

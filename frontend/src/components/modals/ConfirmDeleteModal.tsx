@@ -46,7 +46,7 @@ export default function ConfirmDeleteModal({
 						<Button
 							style={[styles.actionButton, styles.confirmButton]}
 							onPress={onConfirm}
-							disabled={disableButton}
+							loading={disableButton}
 						>
 							<Text style={styles.textStyle}>Delete</Text>
 						</Button>

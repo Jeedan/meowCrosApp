@@ -3,7 +3,7 @@
 
 // //export const dbPromise = await SQLite.openDatabaseAsync("meowcros.db");
 
-// // TODO: Remove until offline mode and syncing with DB.
+// // Remove until offline mode and syncing with DB.
 // // DRIZZLE SETUP
 // // export const dbPromise = SQLite.openDatabaseSync("meowcrosDrizzle.db");
 

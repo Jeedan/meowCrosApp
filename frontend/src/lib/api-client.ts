@@ -1,3 +1,4 @@
+import { ApiError } from "@/utils/errors/ApiError";
 import { authClient } from "./auth-client";
 
 // GET /api/v1/foods — retrieve foods.
@@ -59,10 +60,12 @@ export async function apiRequest<T>(
 
 		const data: ApiResponse<T> = await response.json();
 		if (!response.ok || !data.success) {
-			throw new Error(
+			throw new ApiError(
+				response.status,
+				data.success ? "UNKNOWN_ERROR" : data.error.code,
 				data.success
-					? `Request failed with status: ${response.status}`
-					: data.error?.message,
+					? `Request failed with status: :${response.status}`
+					: data.error.message,
 			);
 		}
 

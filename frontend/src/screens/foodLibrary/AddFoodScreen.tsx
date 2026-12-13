@@ -234,18 +234,11 @@ export default function AddFoodScreen() {
 									Keyboard.dismiss();
 									handleSubmit(handlerSubmit)();
 								}}
-								disabled={createFood.isPending}
+								loading={createFood.isPending}
 							>
-								{createFood.isPending ? (
-									// TODO: add spinner
-									<Text style={styles.buttonText}>
-										Creating Food...
-									</Text>
-								) : (
-									<Text style={styles.buttonText}>
-										Add Food to Library
-									</Text>
-								)}
+								<Text style={styles.buttonText}>
+									Add Food to Library
+								</Text>
 							</Button>
 						</View>
 					</View>

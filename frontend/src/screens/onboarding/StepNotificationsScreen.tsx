@@ -82,19 +82,7 @@ export default function StepNotificationsScreen({
 						accessibilityLabel="Next button"
 						onPress={handleSubmit(onStepComplete)}
 					>
-						<Text style={styles.buttonText}>Next</Text>
-					</Button>
-				</View>
-
-				<View style={styles.halfInputWidth}>
-					<Button
-						style={styles.secondaryButton}
-						accessibilityLabel="Previous button"
-						onPress={() =>
-							navigateTab(OnboardingTabs.CATPROFILE_TAB)
-						}
-					>
-						<Text style={styles.buttonText}>Previous</Text>
+						<Text style={styles.buttonText}>Finish</Text>
 					</Button>
 				</View>
 			</View>

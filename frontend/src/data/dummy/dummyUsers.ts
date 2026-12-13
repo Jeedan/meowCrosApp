@@ -1,4 +1,4 @@
-// TODO: use data from backend
+//  use data from backend
 
 import { daysAgo } from "@/utils/dateUtils";
 

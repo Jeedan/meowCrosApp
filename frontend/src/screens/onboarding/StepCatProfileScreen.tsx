@@ -11,11 +11,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 type StepCatProfileScreenProps = {
+	loading: boolean;
 	onStepComplete: (data: CatProfileInput) => void;
 	navigateTab: (data: OnboardingTabs) => void;
 };
 
 export default function StepCatProfileScreen({
+	loading,
 	onStepComplete,
 	navigateTab,
 }: StepCatProfileScreenProps) {
@@ -116,6 +118,7 @@ export default function StepCatProfileScreen({
 							<View style={styles.halfInputWidth}>
 								<Button
 									accessibilityLabel="Next button"
+									loading={loading}
 									onPress={handleSubmit(
 										// we convert age from years to months
 										(data) =>
@@ -131,19 +134,6 @@ export default function StepCatProfileScreen({
 									)}
 								>
 									<Text style={styles.buttonText}>Next</Text>
-								</Button>
-							</View>
-							<View style={styles.halfInputWidth}>
-								<Button
-									style={styles.secondaryButton}
-									accessibilityLabel="Previous button"
-									onPress={() =>
-										navigateTab(OnboardingTabs.ACCOUNT_TAB)
-									}
-								>
-									<Text style={styles.buttonText}>
-										Previous
-									</Text>
 								</Button>
 							</View>
 						</View>

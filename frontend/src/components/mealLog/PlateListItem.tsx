@@ -20,7 +20,6 @@ export default function PlateListItem({
 	index,
 	displayKcal,
 }: PlateListItemProps) {
-	//TODO: match design of meals and food cards
 	const nutritionCellFirstRow = [
 		{
 			label: "Protein",

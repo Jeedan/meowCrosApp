@@ -4,7 +4,7 @@
 // import { feedingLogs, plateItems } from "./schema";
 // import { and, asc, count, eq } from "drizzle-orm";
 
-// // TODO: after authentication, only add feedinglog to the user with correct ID
+// // after authentication, only add feedinglog to the user with correct ID
 // // so after .where(eq(userId, id))
 // // or some form of isAuthorized flag
 // export async function insertFeedingLog(log: FeedingLog) {
@@ -46,7 +46,7 @@
 // 	});
 // }
 
-// // TODO: authentication update, check for user Id and only retrieve the log by the correct user if it exists
+// authentication update, check for user Id and only retrieve the log by the correct user if it exists
 // export async function getFeedingLogs(): Promise<FeedingLog[]> {
 // 	const withLeftJoin = await db
 // 		.select({ log: feedingLogs, plate: plateItems })

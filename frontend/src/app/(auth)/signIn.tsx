@@ -10,6 +10,8 @@ export default function SignIn() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 
+	const [signingIn, setSigningIn] = useState(false);
+
 	const { data: session } = authClient.useSession();
 
 	useEffect(() => {
@@ -21,24 +23,29 @@ export default function SignIn() {
 	// TODO: create sign in zod schema
 	const handleSignin = async () => {
 		try {
+			setSigningIn(true);
 			const result = await authClient.signIn.email({
 				email,
 				password,
 			});
 
 			if (result.error) {
+				setSigningIn(false);
 				showToast("error", "Log in failed", `${result.error?.message}`);
-
-				return console.error(
-					"Log in failed:",
-					JSON.stringify(result, null, 2),
-				);
+				// console.error(
+				// 	"Log in failed:",
+				// 	JSON.stringify(result, null, 2),
+				// );
+				return null;
 			}
 
 			// console.log("Log in:", JSON.stringify(result.data.user, null, 2));
 			router.replace("/dashboard");
 		} catch (err) {
+			setSigningIn(false);
 			console.error(err);
+		} finally {
+			setSigningIn(false);
 		}
 	};
 
@@ -60,11 +67,11 @@ export default function SignIn() {
 				/>
 			</View>
 
-			{/* TODO: loading text or spinner for sign in */}
 			<Button
 				style={styles.inputStyle}
 				accessibilityLabel="Login"
 				onPress={handleSignin}
+				loading={signingIn}
 			>
 				<Text style={styles.buttonText}>Login</Text>
 			</Button>
@@ -78,7 +85,7 @@ export default function SignIn() {
 					Don&apos;t have an Account yet?
 				</Text>
 				<Pressable onPress={() => router.replace("/onboarding")}>
-					<Text style={styles.signIn}>Sign Up</Text>
+					<Text style={styles.signUp}>Sign Up</Text>
 				</Pressable>
 			</View>
 		</View>
@@ -129,7 +136,7 @@ const styles = StyleSheet.create({
 		color: colors.textSecondary,
 	},
 
-	signIn: {
+	signUp: {
 		textDecorationLine: "underline",
 		textDecorationStyle: "solid",
 		color: colors.text,
@@ -138,5 +145,8 @@ const styles = StyleSheet.create({
 
 	inputStyle: {
 		width: 150,
+		minHeight: 52,
+		justifyContent: "center",
+		alignItems: "center",
 	},
 });

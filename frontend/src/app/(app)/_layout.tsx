@@ -1,3 +1,5 @@
+import ErrorScreen from "@/components/ErrorScreen";
+import LoadingSpinner from "@/components/loading/LoadingSpinner";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
 import { authClient } from "@/lib/auth-client";
 import { colors, typography } from "@/styles/global";
@@ -12,30 +14,35 @@ export default function RootLayout() {
 		isLoading: isCatProfileLoading,
 		isError: isCatProfileError,
 		error: isCatError,
+		isFetching: isCatProfileFetching,
+		refetch: refetchCatProfile,
 	} = useCatProfile();
 
 	if (isPending) {
-		return null;
+		return <LoadingSpinner message="Logging in..." />;
 	}
 
 	if (!session?.session) {
 		return <Redirect href="/signIn" />;
 	}
 
-	// TODO: Check if we have a cat or not
-	// send to onboarding if we do not
 	if (isCatProfileLoading) {
-		return null;
+		return <LoadingSpinner message="Fetching Cat Profile..." />;
 	}
 
+	// retry for non 404 errors
 	if (isCatProfileError) {
-		return null;
+		return (
+			<ErrorScreen
+				message={isCatError?.message}
+				onRetry={() => void refetchCatProfile()}
+				isRetrying={isCatProfileFetching}
+			/>
+		);
 	}
 
-	if (session.session) {
-		if (!cat) {
-			return <Redirect href="/onboarding" />;
-		}
+	if (!cat) {
+		return <Redirect href="/onboarding" />;
 	}
 
 	return (
