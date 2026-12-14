@@ -107,12 +107,13 @@ const styles = StyleSheet.create({
 
 	scrollContainer: {
 		flexGrow: 1,
+		width: "100%",
 		alignItems: "flex-start",
 		paddingBottom: spacing.xl,
 	},
 
 	inputContainer: {
-		width: 250,
+		width: "100%",
 		marginTop: spacing.xxxl,
 		marginBottom: spacing.md,
 	},

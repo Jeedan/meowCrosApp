@@ -111,13 +111,14 @@ const styles = StyleSheet.create({
 	},
 
 	inputs: {
-		minHeight: 44,
+		minHeight: 52,
 		borderColor: colors.textSecondary,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderRadius: radius.sm,
 		color: colors.text,
 		paddingHorizontal: spacing.md,
 		paddingVertical: spacing.sm,
+		fontSize: typography.bodyLarge,
 	},
 
 	errors: {
@@ -125,6 +126,7 @@ const styles = StyleSheet.create({
 		marginTop: spacing.xs,
 		flexWrap: "wrap",
 	},
+
 	inputRow: {
 		justifyContent: "center",
 		minHeight: 56,

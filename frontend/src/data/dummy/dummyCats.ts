@@ -1,7 +1,6 @@
 import { daysAgo } from "@/utils/dateUtils";
-import { DummyCatProfile } from "@shared/index";
 
-export const catProfile: DummyCatProfile = {
+export const catProfile = {
 	id: "23",
 	userId: "13",
 	name: "Moggie",

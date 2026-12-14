@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
-import { View, TextInput, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
 import { router } from "expo-router";
 import Button from "@/components/Button";
 import { showToast } from "@/utils/toasts";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import FormInput from "@/components/forms/FormInput";
+import { SignInFormData, signInFormSchema } from "@shared/index";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 export default function SignIn() {
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
-
 	const [signingIn, setSigningIn] = useState(false);
+	const { control, handleSubmit } = useForm<SignInFormData>({
+		defaultValues: {
+			email: "",
+			password: "",
+		},
+		resolver: zodResolver(signInFormSchema),
+	});
 
 	const { data: session } = authClient.useSession();
 
@@ -21,25 +30,20 @@ export default function SignIn() {
 	}, [session]);
 
 	// TODO: create sign in zod schema
-	const handleSignin = async () => {
+	const handleSignin = async (data: SignInFormData) => {
 		try {
 			setSigningIn(true);
 			const result = await authClient.signIn.email({
-				email,
-				password,
+				email: data.email,
+				password: data.password,
 			});
 
 			if (result.error) {
 				setSigningIn(false);
 				showToast("error", "Log in failed", `${result.error?.message}`);
-				// console.error(
-				// 	"Log in failed:",
-				// 	JSON.stringify(result, null, 2),
-				// );
 				return null;
 			}
 
-			// console.log("Log in:", JSON.stringify(result.data.user, null, 2));
 			router.replace("/dashboard");
 		} catch (err) {
 			setSigningIn(false);
@@ -50,54 +54,75 @@ export default function SignIn() {
 	};
 
 	return (
-		<View style={styles.container}>
-			<View style={styles.inputContainer}>
-				{/* TODO Raplace with FormInput */}
-				<TextInput
-					style={styles.formInput}
-					placeholder="Email"
-					value={email}
-					onChangeText={setEmail}
-				/>
-				<TextInput
-					style={styles.formInput}
-					placeholder="Password"
-					value={password}
-					onChangeText={setPassword}
-				/>
-			</View>
-
-			<Button
-				style={styles.inputStyle}
-				accessibilityLabel="Login"
-				onPress={handleSignin}
-				loading={signingIn}
+		<KeyboardAvoidingView
+			style={{ flex: 1, backgroundColor: colors.background }}
+			behavior={"padding"}
+			keyboardVerticalOffset={50}
+		>
+			<ScrollView
+				contentContainerStyle={styles.scrollContainer}
+				keyboardShouldPersistTaps="handled"
 			>
-				<Text style={styles.buttonText}>Login</Text>
-			</Button>
-			{/* TODO: Add Social provider buttons */}
-			{/* TODO register if no account
+				<View style={styles.container}>
+					<View style={styles.inputContainer}>
+						<FormInput
+							control={control}
+							name="email"
+							placeholder="Enter your Email"
+							label="Email"
+						/>
+						<FormInput
+							control={control}
+							name="password"
+							placeholder="Enter your Password"
+							label="Password"
+							secureTextEntry={true}
+						/>
+					</View>
+
+					<Button
+						style={styles.inputStyle}
+						accessibilityLabel="Login"
+						onPress={handleSubmit(handleSignin)}
+						loading={signingIn}
+					>
+						<Text style={styles.buttonText}>Login</Text>
+					</Button>
+					{/* TODO: Add Social provider buttons */}
+					{/* TODO register if no account
 			create register handler to send to onboarding
 			if a user exists, send them to catprofile creation step instead
 			*/}
-			<View style={styles.haveAccountContainer}>
-				<Text style={styles.accountText}>
-					Don&apos;t have an Account yet?
-				</Text>
-				<Pressable onPress={() => router.replace("/onboarding")}>
-					<Text style={styles.signUp}>Sign Up</Text>
-				</Pressable>
-			</View>
-		</View>
+					<View style={styles.haveAccountContainer}>
+						<Text style={styles.accountText}>
+							Don&apos;t have an Account yet?
+						</Text>
+						<Pressable
+							onPress={() => router.replace("/onboarding")}
+						>
+							<Text style={styles.signUp}>Sign Up</Text>
+						</Pressable>
+					</View>
+				</View>
+			</ScrollView>
+		</KeyboardAvoidingView>
 	);
 }
 
 const styles = StyleSheet.create({
+	scrollContainer: {
+		flexGrow: 1,
+		alignItems: "flex-start",
+		paddingBottom: spacing.xl,
+	},
+
 	container: {
 		flex: 1,
+		width: "100%",
 		justifyContent: "center",
 		alignItems: "center",
 		padding: spacing.lg,
+		marginTop: spacing.xl,
 	},
 
 	inputContainer: {
