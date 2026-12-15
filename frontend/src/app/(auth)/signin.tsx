@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
 import { authClient } from "@/lib/auth-client";
 import { colors, radius, spacing, typography } from "@/styles/global";
@@ -21,15 +21,6 @@ export default function SignIn() {
 		resolver: zodResolver(signInFormSchema),
 	});
 
-	const { data: session } = authClient.useSession();
-
-	useEffect(() => {
-		if (session?.session) {
-			router.navigate("/dashboard");
-		}
-	}, [session]);
-
-	// TODO: create sign in zod schema
 	const handleSignin = async (data: SignInFormData) => {
 		try {
 			setSigningIn(true);
@@ -39,14 +30,43 @@ export default function SignIn() {
 			});
 
 			if (result.error) {
-				setSigningIn(false);
-				showToast("error", "Log in failed", `${result.error?.message}`);
-				return null;
-			}
+				if (
+					result.error.status === 401 ||
+					result.error.status === 403 ||
+					result.error.status === 404
+				) {
+					showToast(
+						"error",
+						"Log in failed",
+						"Invalid email or password.",
+					);
+					return;
+				}
 
-			router.replace("/dashboard");
+				if (result.error.status >= 500 && result.error.status < 600) {
+					showToast(
+						"error",
+						"Log in failed",
+						"Something went wrong. Please try again.",
+					);
+					return;
+				}
+
+				showToast(
+					"error",
+					"Log in failed",
+					"Couldn't sign in. Please try again.",
+				);
+				return;
+			}
+			router.replace("/");
 		} catch (err) {
-			setSigningIn(false);
+			showToast(
+				"error",
+				"Log in failed",
+				"Couldn't sign in. Please try again.",
+			);
+			// Unexpected error	"Something went wrong. Please try again."
 			console.error(err);
 		} finally {
 			setSigningIn(false);

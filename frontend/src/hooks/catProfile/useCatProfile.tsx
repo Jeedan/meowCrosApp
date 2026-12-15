@@ -29,7 +29,7 @@ export default function useCatProfile() {
 	});
 
 	return {
-		cat: userId ? (query.data ?? undefined) : undefined,
+		cat: userId ? query.data : undefined,
 		isFetching: !!userId && query.isFetching,
 		isLoading: isSessionPending || (!!userId && query.isLoading),
 		isError: !!userId && query.isError,

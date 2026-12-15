@@ -66,15 +66,6 @@ export default function DashboardScreen() {
 		);
 	}, [isCatProfileError, catProfileError, isFeedingError, feedingError]);
 
-	// TODO: create a fall back when registration was incomplete
-	// make the user create a cat profile for use.
-	// const { data: session } = authClient.useSession();
-	// useEffect(() => {
-	// 	if (session && !catProfile) {
-	// 		router.navigate("/(app)/onboarding");
-	// 	}
-	// }, [catProfile, session]);
-
 	const isCatFetching = isCatProfileLoading || !catProfile;
 	const isFeedingFetching = isFeedingsLoading || !todaysFeeding;
 	if (isCatFetching || isFeedingFetching) {

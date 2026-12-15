@@ -9,6 +9,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
 import { ApiError } from "@/utils/errors/ApiError";
+import { authClient } from "@/lib/auth-client";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -44,11 +45,13 @@ export default function RootLayout() {
 		setFontReady(true);
 	}, []);
 
+	const { data: session, isPending } = authClient.useSession();
+
 	useEffect(() => {
-		if (fontReady) {
+		if (fontReady && !isPending) {
 			void SplashScreen.hide();
 		}
-	}, [fontReady]);
+	}, [fontReady, isPending]);
 
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
@@ -60,6 +63,7 @@ export default function RootLayout() {
 								<Stack.Screen
 									name="index"
 									options={{
+										animation: "none",
 										headerShown: false,
 										contentStyle: {
 											backgroundColor: colors.background,
@@ -71,17 +75,20 @@ export default function RootLayout() {
 									name="(auth)"
 									options={{ headerShown: false }}
 								/>
-								<Stack.Screen
-									name="(app)"
-									options={{
-										headerShown: false,
-										contentStyle: {
-											backgroundColor: colors.background,
-										},
-									}}
-								/>
-							</Stack>
 
+								<Stack.Protected guard={!!session?.session}>
+									<Stack.Screen
+										name="(app)"
+										options={{
+											headerShown: false,
+											contentStyle: {
+												backgroundColor:
+													colors.background,
+											},
+										}}
+									/>
+								</Stack.Protected>
+							</Stack>
 							<Toast />
 						</QueryClientProvider>
 					</KeyboardProvider>

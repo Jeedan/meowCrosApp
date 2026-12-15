@@ -7,10 +7,6 @@ const settingsLinks = [
 	{ title: "Account", href: "/settings/account" as const },
 	{ title: "Cat Profile", href: "/settings/catProfile" as const },
 	{ title: "Notifications", href: "/settings/notifications" as const },
-	{ title: "Onboarding", href: "/onboarding" as const },
-	// TODO: REMOVE SIGN UP AND FROM HERE
-	{ title: "Sign up", href: "/settings/signUp" as const },
-	{ title: "Sign in", href: "/signIn" as const },
 ];
 
 export default function SettingsScreen() {

@@ -87,7 +87,7 @@ export default function StepAccountScreen({
 						<Text style={styles.accountText}>
 							Already have an account?
 						</Text>
-						<Pressable onPress={() => router.replace("/signIn")}>
+						<Pressable onPress={() => router.replace("/signin")}>
 							<Text style={styles.signIn}>Sign in</Text>
 						</Pressable>
 					</View>

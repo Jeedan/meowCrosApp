@@ -16,59 +16,29 @@ import StepNotificationsScreen from "./StepNotificationsScreen";
 import useCreateCatProfile from "@/hooks/catProfile/useCreateCatProfile";
 import { authClient } from "@/lib/auth-client";
 import { showToast } from "@/utils/toasts";
-import useCatProfile from "@/hooks/catProfile/useCatProfile";
-import ErrorScreen from "@/components/ErrorScreen";
 import LoadingSpinner from "@/components/loading/LoadingSpinner";
 
 export default function OnboardingScreen() {
-	const {
-		cat: catProfile,
-		isLoading: isCatProfileLoading,
-		isError: isCatProfileError,
-		refetch: refetchCatProfile,
-		isFetching: isCatFetching,
-	} = useCatProfile();
 	const createCatProfile = useCreateCatProfile();
 	const [creatingAccount, setCreatingAccount] = useState(false);
 
-	const [currentTab, setCurrentTab] = useState(OnboardingTabs.ACCOUNT_TAB);
+	const [currentTab, setCurrentTab] = useState<OnboardingTabs | null>(null);
 	const router = useRouter();
 
 	const navigateTab = (tab: OnboardingTabs) => {
 		setCurrentTab(tab);
 	};
-
-	const { data: session } = authClient.useSession();
+	const { data: session, isPending } = authClient.useSession();
 
 	useEffect(() => {
-		if (
-			!session?.session ||
-			!session.user ||
-			isCatProfileLoading ||
-			isCatProfileError
-		)
-			return;
+		if (isPending) return;
 
-		if (!catProfile) {
-			// TODO: check if the user has a cat
-			navigateTab(OnboardingTabs.CATPROFILE_TAB);
-		} else {
-			navigateTab(OnboardingTabs.NOTIFICATIONS_TAB);
-		}
-	}, [session, catProfile, isCatProfileLoading, isCatProfileError]);
-
-	if (isCatProfileLoading) {
-		return <LoadingSpinner message="Fetching Cat Profile..." />;
-	}
-
-	if (isCatProfileError) {
-		return (
-			<ErrorScreen
-				onRetry={() => void refetchCatProfile()}
-				isRetrying={isCatFetching}
-			/>
+		setCurrentTab(
+			session?.session
+				? OnboardingTabs.CATPROFILE_TAB
+				: OnboardingTabs.ACCOUNT_TAB,
 		);
-	}
+	}, [isPending, session?.session]);
 
 	// TODO: move into its own file
 	const handleSignUp = async (data: AccountFormData) => {
@@ -136,6 +106,7 @@ export default function OnboardingScreen() {
 		console.log(`endTime: ${data.endTime}`);
 		console.log(`interval: ${data.intervalMinutes}`);
 		router.replace("/dashboard");
+		setCurrentTab(null);
 	};
 
 	const handleFormSwitch = () => {
@@ -166,6 +137,10 @@ export default function OnboardingScreen() {
 				return null;
 		}
 	};
+
+	if (currentTab === null) {
+		return <LoadingSpinner message="Preparing onboarding..." />;
+	}
 
 	return (
 		<SafeAreaView style={globalStyles.scrollContainer}>

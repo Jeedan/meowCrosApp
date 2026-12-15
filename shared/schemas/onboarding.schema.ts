@@ -21,7 +21,7 @@ export type AccountFormData = z.infer<typeof accountCreationFormSchema>;
 
 export const signInFormSchema = z.object({
 	email: z.email(),
-	password: z.string().min(8, { error: "Too short. Minimum 8 characters" }),
+	password: z.string().min(1, { error: "Password is required" }),
 });
 
 export type SignInFormData = z.infer<typeof signInFormSchema>;

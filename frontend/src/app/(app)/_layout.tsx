@@ -1,14 +1,11 @@
 import ErrorScreen from "@/components/ErrorScreen";
 import LoadingSpinner from "@/components/loading/LoadingSpinner";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
-import { authClient } from "@/lib/auth-client";
 import { colors, typography } from "@/styles/global";
 import { Redirect, Stack } from "expo-router";
 import { StyleSheet } from "react-native";
 
 export default function RootLayout() {
-	const { data: session, isPending } = authClient.useSession();
-
 	const {
 		cat,
 		isLoading: isCatProfileLoading,
@@ -17,14 +14,6 @@ export default function RootLayout() {
 		isFetching: isCatProfileFetching,
 		refetch: refetchCatProfile,
 	} = useCatProfile();
-
-	if (isPending) {
-		return <LoadingSpinner message="Logging in..." />;
-	}
-
-	if (!session?.session) {
-		return <Redirect href="/signIn" />;
-	}
 
 	if (isCatProfileLoading) {
 		return <LoadingSpinner message="Fetching Cat Profile..." />;
