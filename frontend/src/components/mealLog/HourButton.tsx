@@ -36,7 +36,7 @@ export default function HourButton({
 
 	const onPressHandler = () => {
 		const logDate = timeStampHourDate(currentDate, label);
-		console.log("logged At: ", logDate.toLocaleString());
+		console.log("logging At: ", logDate.toLocaleString());
 
 		router.push({
 			pathname: "/addmeal",

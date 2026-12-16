@@ -22,17 +22,25 @@ export async function apiRequest<T>(
 	endpoint: string,
 	method: HttpMethod,
 	body?: unknown,
+	signal?: AbortSignal,
 ): Promise<T> {
 	let timeout: ReturnType<typeof setTimeout> | undefined;
+	// timeout controller
+	const controller = new AbortController();
+
+	// forward cancellation to tanstack
+	if (signal?.aborted) {
+		controller.abort();
+	} else {
+		signal?.addEventListener("abort", () => controller.abort());
+	}
+
 	try {
 		const baseURL = process.env.EXPO_PUBLIC_API_BASE_URL;
 		if (!baseURL)
 			throw new Error("EXPO_PUBLIC_API_BASE_URL is not configured");
 
 		const url = new URL(endpoint, baseURL);
-
-		// timeout controller
-		const controller = new AbortController();
 
 		const cookies = await authClient.getCookie();
 		// build request object to pass to fetch request
@@ -72,6 +80,7 @@ export async function apiRequest<T>(
 		return data.data;
 	} catch (err) {
 		if (err instanceof Error && err.name === "AbortError") {
+			if (signal?.aborted) throw err;
 			throw new Error("Request timed out. Please try again.");
 		}
 		throw err;

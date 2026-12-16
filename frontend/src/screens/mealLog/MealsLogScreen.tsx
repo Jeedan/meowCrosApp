@@ -248,6 +248,7 @@ export default function MealsLogScreen() {
 					visible={pendingDelete !== null}
 					onConfirm={confirmDelete}
 					onDismiss={dismissDelete}
+					disableButton={deletePlateItem.isPending}
 					modalText="Do you want to delete the entry?"
 				/>
 			</View>

@@ -85,8 +85,7 @@ export default function PlateList({
 
 								{/* Card */}
 								<PlateListItem
-									index={index}
-									watchedFieldArray={watchedFieldArray}
+									item={item}
 									displayKcal={displayKcal}
 								/>
 

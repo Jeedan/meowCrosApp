@@ -10,35 +10,33 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 type PlateListItemProps = {
-	watchedFieldArray: PlateFormItem[];
-	index: number;
+	item: PlateFormItem;
 	displayKcal: number;
 };
 
 export default function PlateListItem({
-	watchedFieldArray,
-	index,
+	item,
 	displayKcal,
 }: PlateListItemProps) {
 	const nutritionCellFirstRow = [
 		{
 			label: "Protein",
-			value: `${watchedFieldArray[index].proteinPCT}%`,
+			value: `${item.proteinPCT}%`,
 		},
 		{
 			label: "Fat",
-			value: `${watchedFieldArray[index].fatPCT}%`,
+			value: `${item.fatPCT}%`,
 		},
 	];
 
 	const nutritionCellSecondRow = [
 		{
 			label: "Fiber",
-			value: `${watchedFieldArray[index].fiberPCT}%`,
+			value: `${item.fiberPCT}%`,
 		},
 		{
 			label: "Moisture",
-			value: `${watchedFieldArray[index].moisturePCT}%`,
+			value: `${item.moisturePCT}%`,
 		},
 	];
 
@@ -49,31 +47,31 @@ export default function PlateListItem({
 				numberOfLines={1}
 				ellipsizeMode="tail"
 			>
-				{watchedFieldArray[index].name}
+				{item.name}
 			</Text>
 
 			{/* Nutrition Grid */}
 			{/* Row 1 */}
 			<View style={styles.nutritionGrid}>
-				{nutritionCellFirstRow.map((item) => (
+				{nutritionCellFirstRow.map((cell) => (
 					<View
 						style={styles.nutritionCell}
-						key={watchedFieldArray[index].foodId + item.label}
+						key={item.foodId + cell.label}
 					>
-						<Text style={styles.nutritionLabel}>{item.label}</Text>
-						<Text style={styles.nutritionValue}>{item.value}</Text>
+						<Text style={styles.nutritionLabel}>{cell.label}</Text>
+						<Text style={styles.nutritionValue}>{cell.value}</Text>
 					</View>
 				))}
 			</View>
 			{/* Row 2 */}
 			<View style={styles.nutritionGrid}>
-				{nutritionCellSecondRow.map((item) => (
+				{nutritionCellSecondRow.map((cell) => (
 					<View
 						style={styles.nutritionCell}
-						key={watchedFieldArray[index].foodId + item.label}
+						key={item.foodId + cell.label}
 					>
-						<Text style={styles.nutritionLabel}>{item.label}</Text>
-						<Text style={styles.nutritionValue}>{item.value}</Text>
+						<Text style={styles.nutritionLabel}>{cell.label}</Text>
+						<Text style={styles.nutritionValue}>{cell.value}</Text>
 					</View>
 				))}
 			</View>

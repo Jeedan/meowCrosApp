@@ -23,12 +23,14 @@ type CreateFeedingProps = {
 };
 
 async function createFeeding(feeding: FeedingLogInput) {
+	console.log("POST feeding started", Date.now());
 	const response = await apiRequest<FeedingLogResponse>(
 		endpoints.feedingLogs,
 		"POST",
 		feeding,
 	);
 
+	console.log("POST feeding completed", Date.now());
 	return response;
 }
 
@@ -37,11 +39,12 @@ export default function useCreateFeeding() {
 	const { data: session } = authClient.useSession();
 	const userId = session?.user.id;
 	const mutation = useMutation({
-		mutationKey: [queryKeys.feedingLogs],
+		mutationKey: [queryKeys.feedingLogs, "create"],
 		mutationFn: ({ feeding }: CreateFeedingProps) => createFeeding(feeding),
 		onMutate: async (newFeeding) => {
 			// cancel any current refetches
 			// so we don't overwrite current mutation
+			console.log("onMutate started", Date.now());
 			const queryKey = [
 				queryKeys.feedingLogs,
 				userId,
@@ -105,6 +108,7 @@ export default function useCreateFeeding() {
 				}
 			}
 
+			console.log("optimistic cache updated", Date.now());
 			return { previousFeedings, queryKey };
 		},
 		onError: (error, variables, context) => {

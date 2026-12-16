@@ -2,7 +2,7 @@ import { apiRequest } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
 import { endpoints, queryKeys } from "@/utils/constants";
 import { FeedingLogResponse } from "@shared/index";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useQuery } from "@tanstack/react-query";
 
 type FeedingDateParams = {
 	startDate: string;
@@ -11,7 +11,8 @@ type FeedingDateParams = {
 
 // pass a date
 // "http://localhost:3000/api/v1/feedings?timezone=Europe%2FIstanbul&from=2026-11-22&to=2026-11-30"
-async function getFeedings(date: FeedingDateParams) {
+async function getFeedings(date: FeedingDateParams, signal?: AbortSignal) {
+	console.log("GET feedings started", Date.now());
 	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	const params = new URLSearchParams({
 		timezone,
@@ -23,7 +24,13 @@ async function getFeedings(date: FeedingDateParams) {
 	}
 
 	const url = `${endpoints.feedingLogs}?${params.toString()}`;
-	const response = await apiRequest<FeedingLogResponse[]>(url, "GET");
+	const response = await apiRequest<FeedingLogResponse[]>(
+		url,
+		"GET",
+		undefined,
+		signal,
+	);
+	console.log("GET feedings completed", Date.now());
 	return response;
 }
 
@@ -33,10 +40,16 @@ export default function useFeedings(date: FeedingDateParams) {
 	const userId = session?.user.id;
 	const { startDate, endDate } = date;
 
+	const isCreatingFeeding =
+		useIsMutating({
+			mutationKey: [queryKeys.feedingLogs, "create"],
+		}) > 0;
+
 	const query = useQuery({
 		queryKey: [queryKeys.feedingLogs, userId, startDate, endDate],
-		queryFn: () => getFeedings({ startDate, endDate }),
-		enabled: !!userId,
+		queryFn: ({ signal }) => getFeedings({ startDate, endDate }, signal),
+		enabled: !!userId && !isCreatingFeeding,
+		staleTime: 5_000,
 	});
 
 	return {
