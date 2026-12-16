@@ -60,10 +60,12 @@ export default function ShortcutsModal({
 			gramsServed: item.gramsServed,
 		}));
 
+		const loggedDate = lastMeal.loggedAt;
 		console.log("quick add:", JSON.stringify(items, null, 2));
-		await createFeeding.mutateAsync({
-			loggedAt: new Date().toISOString(),
-			plateItems: items,
+
+		createFeeding.mutate({
+			feeding: { loggedAt: loggedDate, plateItems: items },
+			startDate: todayKey,
 		});
 	}
 

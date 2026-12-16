@@ -61,25 +61,31 @@ export default function MealsLogScreen() {
 	const [pendingDelete, setPendingDelete] = useState<{
 		feedingLogId: string;
 		mealId: string;
+		startDate: string;
 	} | null>(null);
 
 	const requestDelete = useCallback(
 		(feedingLogId: string, mealId: string) => {
-			setPendingDelete({ feedingLogId, mealId });
+			setPendingDelete({
+				feedingLogId,
+				mealId,
+				startDate: selectedDayKey,
+			});
 		},
-		[],
+		[selectedDayKey],
 	);
 
 	const dismissDelete = useCallback(() => {
 		setPendingDelete(null);
 	}, []);
 
-	const confirmDelete = useCallback(async () => {
+	const confirmDelete = useCallback(() => {
 		if (!pendingDelete) return;
 
-		await deletePlateItem.mutateAsync({
+		deletePlateItem.mutate({
 			feedingId: pendingDelete.feedingLogId,
 			plateId: pendingDelete.mealId,
+			startDate: pendingDelete.startDate,
 		});
 
 		setPendingDelete(null);

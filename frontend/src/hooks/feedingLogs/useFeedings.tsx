@@ -12,7 +12,6 @@ type FeedingDateParams = {
 // pass a date
 // "http://localhost:3000/api/v1/feedings?timezone=Europe%2FIstanbul&from=2026-11-22&to=2026-11-30"
 async function getFeedings(date: FeedingDateParams, signal?: AbortSignal) {
-	console.log("GET feedings started", Date.now());
 	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	const params = new URLSearchParams({
 		timezone,
@@ -30,7 +29,6 @@ async function getFeedings(date: FeedingDateParams, signal?: AbortSignal) {
 		undefined,
 		signal,
 	);
-	console.log("GET feedings completed", Date.now());
 	return response;
 }
 
