@@ -45,6 +45,12 @@ export default function PlateList({
 	}, [pendingDelete, remove]);
 
 	const openSwipeRowId = useSharedValue<string | null>(null);
+	console.log({
+		fieldsLength: fields.length,
+		watchedLength: watchedFieldArray?.length,
+		fields: fields.map((field) => field.id),
+		watched: watchedFieldArray,
+	});
 	return (
 		<>
 			<ScrollView
@@ -53,6 +59,7 @@ export default function PlateList({
 			>
 				{fields.map((field, index) => {
 					const item = watchedFieldArray?.[index];
+					if (!item) return null;
 					const kcal = calculateCaloriesFromServing(
 						item.gramsServed,
 						item,

@@ -13,7 +13,7 @@ import {
 } from "@/styles/global";
 import { AddMealForm, PlateFormItem } from "@/types/AddMealForm";
 import { calculateCaloriesFromServing } from "@/utils/calorieCalculator";
-import { daysAgo } from "@/utils/dateUtils";
+import { daysAgo, getDayKey } from "@/utils/dateUtils";
 import { Ionicons } from "@expo/vector-icons";
 import { FeedingLogInput } from "@shared/index";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -53,7 +53,7 @@ export default function AddMealScreen() {
 	};
 
 	const { loggedAt } = useLocalSearchParams<{ loggedAt?: string }>();
-	const onConfirmHandler = async (data: AddMealForm) => {
+	const onConfirmHandler = (data: AddMealForm) => {
 		// construct a feedinglog object
 		const parsedDate = loggedAt ? new Date(loggedAt) : daysAgo(0);
 		const loggedDate = Number.isNaN(parsedDate.getTime())
@@ -68,7 +68,11 @@ export default function AddMealScreen() {
 			})),
 		};
 
-		const payload = await createFeeding.mutateAsync(feeding);
+		const payload = createFeeding.mutate({
+			feeding,
+			startDate: getDayKey(loggedDate),
+		});
+
 		console.log("created Feeding:", payload);
 		router.navigate("/mealslog");
 	};
