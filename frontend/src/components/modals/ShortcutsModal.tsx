@@ -51,7 +51,6 @@ export default function ShortcutsModal({
 		onDismiss?.();
 	}
 
-	// TODO: use backend data, remove dummy data
 	async function quickAddPreviousMeal() {
 		if (noLastFood) return;
 		// construct a feedinglog object

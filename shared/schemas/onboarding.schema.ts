@@ -28,6 +28,7 @@ export type SignInFormData = z.infer<typeof signInFormSchema>;
 
 // Notification Reminders Screen
 const timeRegex = /^(?:[01]\d|2[0123]):(?:[012345]\d)$/;
+const isNumberRegex = /^\d+$/;
 
 export const notificationsFormSchema = z.object({
 	startTime: z.string().regex(timeRegex).default("07:00"),
@@ -35,8 +36,11 @@ export const notificationsFormSchema = z.object({
 	// get string from form and transform it to number for backend.
 	intervalMinutes: z
 		.string()
-		.default("300")
-		.transform((val) => parseInt(String(val))),
+		.regex(isNumberRegex, "Must be a number")
+		.default("180")
+		.transform(Number)
+		.pipe(z.number().int().min(15).max(1440)),
+	isEnabled: z.boolean().default(true),
 });
 
 export type NotificationFormInput = z.input<typeof notificationsFormSchema>;

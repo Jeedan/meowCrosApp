@@ -16,6 +16,7 @@ import { StyleSheet, Text, View } from "react-native";
 // save button should call handleSubmit
 // need to setup handleSubmit
 export default function NotificationsScreen() {
+	// TODO: Add isEnabled default and toggle
 	const { control } = useForm<
 		NotificationFormInput,
 		any,
@@ -25,7 +26,7 @@ export default function NotificationsScreen() {
 		defaultValues: {
 			startTime: "07:00",
 			endTime: "23:59",
-			intervalMinutes: "300",
+			intervalMinutes: "180",
 		},
 	});
 	const intervalOptions = [
