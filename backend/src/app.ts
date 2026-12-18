@@ -10,6 +10,7 @@ import health from "./routes/health.routes.ts";
 import foods from "./routes/foods.routes.ts";
 import feedings from "./routes//feedings.routes.ts";
 import cats from "./routes/cats.routes.ts";
+import notificationSettings from "./routes/notificationSettings.routes.ts";
 
 export const app: Express = express();
 
@@ -57,6 +58,7 @@ app.use(config.API_PREFIX, health);
 app.use(config.API_PREFIX, foods);
 app.use(config.API_PREFIX, feedings);
 app.use(config.API_PREFIX, cats);
+app.use(config.API_PREFIX, notificationSettings);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -67,7 +67,6 @@ export async function createNotificationSettings(
 
 export async function updateNotificationSettings(
 	userId: string,
-	notificationsId: string,
 	notification: NotificationFormOutput,
 ) {
 	const [result] = await db
