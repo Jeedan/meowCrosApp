@@ -11,7 +11,7 @@ export const endpoints = {
 	foods: "foods",
 	feedingLogs: "feedings",
 	cats: "cats",
-	notifications: "notificationSettings",
+	notifications: "notifications",
 } as const;
 
 // Onboarding constants

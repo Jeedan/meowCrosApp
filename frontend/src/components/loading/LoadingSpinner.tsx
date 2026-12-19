@@ -22,9 +22,7 @@ export default function LoadingSpinner({
 	return (
 		<View style={styles.center}>
 			<ActivityIndicator size={size} color={color} />
-			{message ? (
-				<Text style={styles.loadingText}>Fetching Cat Profile...</Text>
-			) : null}
+			{message ? <Text style={styles.loadingText}>{message}</Text> : null}
 		</View>
 	);
 }

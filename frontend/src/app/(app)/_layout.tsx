@@ -1,11 +1,21 @@
 import ErrorScreen from "@/components/ErrorScreen";
 import LoadingSpinner from "@/components/loading/LoadingSpinner";
 import useCatProfile from "@/hooks/catProfile/useCatProfile";
+import useEnsureNotificationSettings from "@/hooks/notifications/useEnsureNotificationSettings";
 import { colors, typography } from "@/styles/global";
 import { Redirect, Stack } from "expo-router";
+import { useEffect } from "react";
 import { StyleSheet } from "react-native";
 
 export default function RootLayout() {
+	const {
+		mutate: ensureNotifications,
+		isIdle: isNotifsIdle,
+		isPending: isNotifsPending,
+		isError: isNotifsError,
+		error: notifsError,
+	} = useEnsureNotificationSettings();
+
 	const {
 		cat,
 		isLoading: isCatProfileLoading,
@@ -15,8 +25,14 @@ export default function RootLayout() {
 		refetch: refetchCatProfile,
 	} = useCatProfile();
 
-	if (isCatProfileLoading) {
-		return <LoadingSpinner message="Fetching Cat Profile..." />;
+	useEffect(() => {
+		if (isNotifsIdle) {
+			ensureNotifications();
+		}
+	}, [ensureNotifications, isNotifsIdle]);
+
+	if (isCatProfileLoading || isNotifsIdle || isNotifsPending) {
+		return <LoadingSpinner message="Fetching User data..." />;
 	}
 
 	// retry for non 404 errors
@@ -26,6 +42,16 @@ export default function RootLayout() {
 				message={isCatError?.message}
 				onRetry={() => void refetchCatProfile()}
 				isRetrying={isCatProfileFetching}
+			/>
+		);
+	}
+
+	if (isNotifsError) {
+		return (
+			<ErrorScreen
+				message={notifsError.message}
+				onRetry={() => ensureNotifications()}
+				isRetrying={isNotifsPending}
 			/>
 		);
 	}

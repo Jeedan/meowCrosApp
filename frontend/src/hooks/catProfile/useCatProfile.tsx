@@ -5,7 +5,7 @@ import { ApiError } from "@/utils/errors/ApiError";
 import { CatProfileResponse } from "@shared/index";
 import { useQuery } from "@tanstack/react-query";
 
-async function getCat() {
+async function getCat(): Promise<CatProfileResponse | null> {
 	try {
 		return await apiRequest<CatProfileResponse>(endpoints.cats, "GET");
 	} catch (error) {

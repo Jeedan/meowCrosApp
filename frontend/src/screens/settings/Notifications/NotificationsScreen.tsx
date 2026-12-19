@@ -27,6 +27,7 @@ export default function NotificationsScreen() {
 			startTime: "07:00",
 			endTime: "23:59",
 			intervalMinutes: "180",
+			isEnabled: true,
 		},
 	});
 	const intervalOptions = [
