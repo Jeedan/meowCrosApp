@@ -1,15 +1,17 @@
 import { eq } from "drizzle-orm";
 import { notificationSettings } from "../notificationSettings-schema.ts";
 import { db } from "../index.ts";
-import type {
-	NotificationFormOutput,
-	NotificationPatch,
-} from "../../../../shared/index.ts";
-import { ConflictError, NotFoundError } from "../../utils/AppError.ts";
+import type { NotificationFormOutput } from "../../../../shared/index.ts";
+
+// time normalization helper
+// convert database "07:00:00" to frontend "07:00"
+function normalizeTime(time: string): string {
+	return time.slice(0, 5);
+}
 
 export async function getNotificationSettings(
 	userId: string,
-): Promise<NotificationFormOutput> {
+): Promise<NotificationFormOutput | undefined> {
 	const [result] = await db
 		.select({
 			startTime: notificationSettings.startTime,
@@ -19,7 +21,13 @@ export async function getNotificationSettings(
 		})
 		.from(notificationSettings)
 		.where(eq(notificationSettings.userId, userId));
-	return result;
+
+	if (!result) return undefined;
+	return {
+		...result,
+		startTime: normalizeTime(result.startTime),
+		endTime: normalizeTime(result.endTime),
+	};
 }
 
 export async function getOrCreateNotificationSettings(
@@ -42,16 +50,16 @@ export async function getOrCreateNotificationSettings(
 
 		const notifs = await getNotificationSettings(userId);
 
-		if (!notifs) throw new NotFoundError("Notifications not found");
+		if (!notifs) throw new Error("Notifications not found");
 		return notifs;
 	}
 	return result;
 }
 
-export async function createNotificationSettings(
+export async function upsertNotificationSettings(
 	userId: string,
 	notification: NotificationFormOutput,
-) {
+): Promise<NotificationFormOutput> {
 	const [result] = await db
 		.insert(notificationSettings)
 		.values({
@@ -61,28 +69,22 @@ export async function createNotificationSettings(
 			startTime: notification.startTime,
 			endTime: notification.endTime,
 		})
-		.onConflictDoNothing({ target: notificationSettings.userId })
-		.returning();
-
-	if (!result) throw new ConflictError("Notifications could not be created");
-	return result;
-}
-
-export async function updateNotificationSettings(
-	userId: string,
-	notification: NotificationPatch,
-) {
-	const [result] = await db
-		.update(notificationSettings)
-		.set({
-			isEnabled: notification.isEnabled,
-			intervalMinutes: notification.intervalMinutes,
-			startTime: notification.startTime,
-			endTime: notification.endTime,
+		.onConflictDoUpdate({
+			target: notificationSettings.userId,
+			set: {
+				isEnabled: notification.isEnabled,
+				intervalMinutes: notification.intervalMinutes,
+				startTime: notification.startTime,
+				endTime: notification.endTime,
+			},
 		})
-		.where(eq(notificationSettings.userId, userId))
 		.returning();
 
-	if (!result) throw new NotFoundError("Notifications could not be found");
-	return result;
+	if (!result) throw new Error("Notifications could not be found");
+	return {
+		startTime: normalizeTime(result.startTime),
+		endTime: normalizeTime(result.endTime),
+		isEnabled: result.isEnabled,
+		intervalMinutes: result.intervalMinutes,
+	};
 }

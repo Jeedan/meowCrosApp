@@ -1,16 +1,12 @@
 import express from "express";
 import { authenticateHandler } from "../middleware/authenticateHandler.ts";
 import {
-	handlerCreateNotificationSettings,
+	handlerEnsureNotificationSettings,
 	handlerGetNotificationSettings,
-	handlerGetOrCreateNotificationSettings,
-	handlerUpdateNotificationSettings,
+	handlerUpsertNotificationSettings,
 } from "../controllers/notificationSettings.controller.ts";
 import { validateRequest } from "../middleware/validateRequest.ts";
-import {
-	notificationsFormSchema,
-	notificationsPatchSchema,
-} from "../../../shared/index.ts";
+import { notificationsPutSchema } from "../../../shared/index.ts";
 
 const router = express.Router();
 
@@ -19,25 +15,15 @@ router.use(authenticateHandler);
 router
 	.route("/notifications")
 	.get(handlerGetNotificationSettings)
-	.post(
-		validateRequest(
-			notificationsFormSchema,
-			"body",
-			"Invalid Notification Settings data.",
-		),
-		handlerCreateNotificationSettings,
-	)
 	.put(
 		validateRequest(
-			notificationsPatchSchema,
+			notificationsPutSchema,
 			"body",
-			"Invalid Notification settings body",
+			"Invalid Notifications form data",
 		),
-		handlerUpdateNotificationSettings,
+		handlerUpsertNotificationSettings,
 	);
 
-router
-	.route("/notifications/ensure")
-	.put(handlerGetOrCreateNotificationSettings);
+router.route("/notifications/ensure").post(handlerEnsureNotificationSettings);
 
 export default router;

@@ -1,16 +1,13 @@
 import type { Request, Response } from "express";
 import { getUserId } from "../utils/getUser.ts";
-import type {
-	NotificationFormOutput,
-	NotificationPatch,
-} from "../../../shared/index.ts";
+import type { NotificationFormOutput } from "../../../shared/index.ts";
 import {
-	createNotificationSettings,
 	getNotificationSettings,
 	getOrCreateNotificationSettings,
-	updateNotificationSettings,
+	upsertNotificationSettings,
 } from "../db/queries/notificationSettings.ts";
 import { respondWithJson } from "../utils/json.ts";
+import { NotFoundError } from "../utils/AppError.ts";
 
 export async function handlerGetNotificationSettings(
 	req: Request,
@@ -18,34 +15,23 @@ export async function handlerGetNotificationSettings(
 ) {
 	const userId = getUserId(res);
 	const payload = await getNotificationSettings(userId);
+	if (!payload) throw new NotFoundError("Notification settings not found");
 	respondWithJson(res, 200, payload);
 }
 
-export async function handlerCreateNotificationSettings(
+export async function handlerUpsertNotificationSettings(
 	req: Request,
 	res: Response,
 ) {
 	const userId = getUserId(res);
 	const parsedBody = res.locals.validatedData?.body as NotificationFormOutput;
-	const payload = await createNotificationSettings(userId, parsedBody);
-	respondWithJson(res, 201, payload);
-}
-
-export async function handlerUpdateNotificationSettings(
-	req: Request,
-	res: Response,
-) {
-	const userId = getUserId(res);
-	const parsedBody = res.locals.validatedData?.body as NotificationPatch;
-	const payload = await updateNotificationSettings(userId, parsedBody);
+	const payload = await upsertNotificationSettings(userId, parsedBody);
 	respondWithJson(res, 200, payload);
 }
 
-// TODO: not sure how to really call this yet.
-// haven't done a get and create call at the same time
-// does it count as a post request?
-// return 200 or 201?
-export async function handlerGetOrCreateNotificationSettings(
+// check if user exists
+// create notification defaults if none were found
+export async function handlerEnsureNotificationSettings(
 	req: Request,
 	res: Response,
 ) {

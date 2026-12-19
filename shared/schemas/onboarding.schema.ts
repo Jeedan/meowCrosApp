@@ -30,30 +30,30 @@ export type SignInFormData = z.infer<typeof signInFormSchema>;
 const timeRegex = /^(?:[01]\d|2[0123]):(?:[012345]\d)$/;
 const isNumberRegex = /^\d+$/;
 
-export const notificationsFormSchema = z.object({
-	startTime: z.string().regex(timeRegex).default("07:00"),
-	endTime: z.string().regex(timeRegex).default("23:59"),
+const startTime = z.string().regex(timeRegex);
+const endTime = z.string().regex(timeRegex);
+const isEnabled = z.boolean();
+const intervalMinutes = z
+	.string()
+	.regex(isNumberRegex, "Must be a number")
+	.transform(Number)
+	.pipe(z.number().int().min(15).max(1440));
+
+const notificationSettingsSchema = z.object({
+	startTime,
+	endTime,
+	intervalMinutes,
+	isEnabled,
+});
+
+export const notificationsFormSchema = notificationSettingsSchema.extend({
+	startTime: startTime.default("07:00"),
+	endTime: endTime.default("23:59"),
 	// get string from form and transform it to number for backend.
-	intervalMinutes: z
-		.string()
-		.regex(isNumberRegex, "Must be a number")
-		.default("180")
-		.transform(Number)
-		.pipe(z.number().int().min(15).max(1440)),
-	isEnabled: z.boolean().default(true),
+	intervalMinutes: intervalMinutes.default(180),
+	isEnabled: isEnabled.default(true),
 });
 
-export const notificationsPatchSchema = notificationsFormSchema
-	.partial()
-	.refine((data) => Object.keys(data).length > 0, {
-		error: "At least one field must be provided",
-	});
-
-export const notificationsParamSchema = z.object({
-	id: z.uuid(),
-});
-
+export const notificationsPutSchema = notificationSettingsSchema;
 export type NotificationFormInput = z.input<typeof notificationsFormSchema>;
 export type NotificationFormOutput = z.output<typeof notificationsFormSchema>;
-export type NotificationPatch = z.infer<typeof notificationsPatchSchema>;
-export type NotificationsParams = z.infer<typeof notificationsParamSchema>;
