@@ -1,7 +1,10 @@
 import { eq } from "drizzle-orm";
 import { notificationSettings } from "../notificationSettings-schema.ts";
 import { db } from "../index.ts";
-import type { NotificationFormOutput } from "../../../../shared/index.ts";
+import type {
+	NotificationFormOutput,
+	NotificationPatch,
+} from "../../../../shared/index.ts";
 import { ConflictError, NotFoundError } from "../../utils/AppError.ts";
 
 export async function getNotificationSettings(
@@ -67,7 +70,7 @@ export async function createNotificationSettings(
 
 export async function updateNotificationSettings(
 	userId: string,
-	notification: NotificationFormOutput,
+	notification: NotificationPatch,
 ) {
 	const [result] = await db
 		.update(notificationSettings)

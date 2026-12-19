@@ -43,5 +43,17 @@ export const notificationsFormSchema = z.object({
 	isEnabled: z.boolean().default(true),
 });
 
+export const notificationsPatchSchema = notificationsFormSchema
+	.partial()
+	.refine((data) => Object.keys(data).length > 0, {
+		error: "At least one field must be provided",
+	});
+
+export const notificationsParamSchema = z.object({
+	id: z.uuid(),
+});
+
 export type NotificationFormInput = z.input<typeof notificationsFormSchema>;
 export type NotificationFormOutput = z.output<typeof notificationsFormSchema>;
+export type NotificationPatch = z.infer<typeof notificationsPatchSchema>;
+export type NotificationsParams = z.infer<typeof notificationsParamSchema>;
