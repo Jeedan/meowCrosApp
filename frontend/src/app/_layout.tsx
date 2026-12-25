@@ -48,9 +48,10 @@ export default function RootLayout() {
 	const { data: session, isPending } = authClient.useSession();
 
 	useEffect(() => {
-		if (fontReady && !isPending) {
+		if (fontReady) {
 			void SplashScreen.hide();
 		}
+		console.log("ispending status: ", isPending);
 	}, [fontReady, isPending]);
 
 	return (
