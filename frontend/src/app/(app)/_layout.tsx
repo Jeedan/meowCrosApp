@@ -9,13 +9,13 @@ import { StyleSheet } from "react-native";
 
 export default function RootLayout() {
 	// TODO: notification seems broken need to figure out what is happening 
-	// const {
-	// 	mutate: ensureNotifications,
-	// 	isIdle: isNotifsIdle,
-	// 	isPending: isNotifsPending,
-	// 	isError: isNotifsError,
-	// 	error: notifsError,
-	// } = useEnsureNotificationSettings();
+	const {
+		mutate: ensureNotifications,
+		isIdle: isNotifsIdle,
+		isPending: isNotifsPending,
+		isError: isNotifsError,
+		error: notifsError,
+	} = useEnsureNotificationSettings();
 
 	const {
 		cat,
@@ -26,18 +26,16 @@ export default function RootLayout() {
 		refetch: refetchCatProfile,
 	} = useCatProfile();
 
-	// useEffect(() => {
-	// 	if (isNotifsIdle) {
-	// 		ensureNotifications();
-	// 	}
-	// }, [ensureNotifications, isNotifsIdle]);
+	useEffect(() => {
+		if (isNotifsIdle) {
+			ensureNotifications();
+		}
+	}, [ensureNotifications, isNotifsIdle]);
 
-	if (isCatProfileLoading ) {
+
+	if (isCatProfileLoading || isNotifsIdle || isNotifsPending) {
 		return <LoadingSpinner message="Fetching User data..." />;
 	}
-	// if (isCatProfileLoading || isNotifsIdle || isNotifsPending) {
-	// 	return <LoadingSpinner message="Fetching User data..." />;
-	// }
 
 	// retry for non 404 errors
 	if (isCatProfileError) {
@@ -50,15 +48,15 @@ export default function RootLayout() {
 		);
 	}
 
-	// if (isNotifsError) {
-	// 	return (
-	// 		<ErrorScreen
-	// 			message={notifsError.message}
-	// 			onRetry={() => ensureNotifications()}
-	// 			isRetrying={isNotifsPending}
-	// 		/>
-	// 	);
-	// }
+	if (isNotifsError) {
+		return (
+			<ErrorScreen
+				message={notifsError.message}
+				onRetry={() => ensureNotifications()}
+				isRetrying={isNotifsPending}
+			/>
+		);
+	}
 
 	if (!cat) {
 		return <Redirect href="/onboarding" />;

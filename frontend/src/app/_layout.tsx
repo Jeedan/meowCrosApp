@@ -50,6 +50,7 @@ export default function RootLayout() {
 	useEffect(() => {
 		if (fontReady) {
 			void SplashScreen.hide();
+		console.log("ispending status: ", isPending);
 		}
 		console.log("ispending status: ", isPending);
 	}, [fontReady, isPending]);
