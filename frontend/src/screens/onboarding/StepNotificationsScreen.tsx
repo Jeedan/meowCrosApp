@@ -17,6 +17,8 @@ type StepNotificationsScreenProps = {
 	navigateTab: (data: OnboardingTabs) => void;
 };
 
+// TODO: get settings from backend and prefill the form 
+// submit changes to backend via the update hook
 export default function StepNotificationsScreen({
 	onStepComplete,
 	navigateTab,
