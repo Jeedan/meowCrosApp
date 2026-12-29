@@ -6,6 +6,7 @@
     "shared"
   ],
   "scripts": {
-    "frontend": "cd frontend && npm run start:tunnel"
+    "frontend": "cd frontend && npm run start:tunnel",
+    "backend" : "cd backend && npm run server"
   }
 }

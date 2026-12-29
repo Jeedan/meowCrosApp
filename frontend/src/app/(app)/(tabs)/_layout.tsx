@@ -80,6 +80,7 @@ export default function TabLayout() {
 				name="settings"
 				options={{
 					title: "Settings",
+					popToTopOnBlur: true,
 					tabBarIcon: ({ color, size, focused }) => (
 						<Ionicons
 							name={
