@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { getUserId } from "../utils/getUser.ts";
-import type { NotificationFormOutput } from "../../../shared/index.ts";
+import type { NotificationPutOutput } from "../../../shared/index.ts";
 import {
 	getNotificationSettings,
 	getOrCreateNotificationSettings,
@@ -24,7 +24,8 @@ export async function handlerUpsertNotificationSettings(
 	res: Response,
 ) {
 	const userId = getUserId(res);
-	const parsedBody = res.locals.validatedData?.body as NotificationFormOutput;
+
+	const parsedBody = res.locals.validatedData?.body as NotificationPutOutput;
 	const payload = await upsertNotificationSettings(userId, parsedBody);
 	respondWithJson(res, 200, payload);
 }

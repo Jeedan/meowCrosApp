@@ -26,6 +26,13 @@ export default function StepNotificationsScreen({
   onStepComplete,
   loading,
 }: StepNotificationsScreenProps) {
+  const {
+    notificationSettings: notifs,
+    isLoading: isNotifsLoading,
+    error: notifsError,
+    isError: isNotifsError,
+  } = useNotificationSettings();
+
   const { control, handleSubmit, reset } = useForm<
     NotificationFormInput,
     any,
@@ -36,22 +43,18 @@ export default function StepNotificationsScreen({
       startTime: "07:00",
       endTime: "23:59",
       intervalMinutes: "300",
+      isEnabled: true,
     },
   });
 
-  const {
-    notificationSettings: notifs,
-    isLoading: isNotifsLoading,
-    error: notifsError,
-    isError: isNotifsError,
-  } = useNotificationSettings();
-
   useEffect(() => {
     if (notifs) {
+      console.log("Fetched notification settings:", notifs);
       reset({
         startTime: notifs.startTime,
         endTime: notifs.endTime,
         intervalMinutes: notifs.intervalMinutes.toString(),
+        isEnabled: notifs.isEnabled,
       });
     }
 

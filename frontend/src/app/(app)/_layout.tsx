@@ -56,8 +56,7 @@ export default function RootLayout() {
     );
   }
 
-  // TODO: change this back to !cat after notifications work
-  if (cat) {
+  if (!cat) {
     return <Redirect href="/onboarding" />;
   }
 

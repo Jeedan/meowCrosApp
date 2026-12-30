@@ -12,6 +12,7 @@ export function parseInput<T extends z.ZodType>(
 	const parsed = schema.safeParse(input);
 	if (!parsed.success) {
 		const issues = parsed.error.issues;
+		console.error("Zod Validation issues:", parsed.error.issues);
 		throw new ValidationError(message, issues);
 	}
 

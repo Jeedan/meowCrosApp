@@ -54,6 +54,13 @@ export const notificationsFormSchema = notificationSettingsSchema.extend({
 	isEnabled: isEnabled.default(true),
 });
 
-export const notificationsPutSchema = notificationSettingsSchema;
+export const notificationsPutSchema = z.object({
+  startTime,
+  endTime,
+  intervalMinutes: z.number().int().min(15).max(1440),
+  isEnabled,
+});
+
 export type NotificationFormInput = z.input<typeof notificationsFormSchema>;
 export type NotificationFormOutput = z.output<typeof notificationsFormSchema>;
+export type NotificationPutOutput = z.output<typeof notificationsPutSchema>;

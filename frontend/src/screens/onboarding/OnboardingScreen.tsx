@@ -48,7 +48,7 @@ export default function OnboardingScreen() {
 
     setCurrentTab(
       session?.session
-        ? OnboardingTabs.NOTIFICATIONS_TAB
+        ? OnboardingTabs.CATPROFILE_TAB
         : OnboardingTabs.ACCOUNT_TAB,
     );
   }, [isPending, session?.session]);
@@ -139,13 +139,19 @@ export default function OnboardingScreen() {
     }
   };
 
-  // Todo store notifications data when backend is done
   const onStepCompleteNotificationsForm = async (
     data: NotificationFormOutput,
   ) => {
+    console.log("Notification payload:", JSON.stringify(data, null, 2));
     try {
       await updateNotificationSettings.mutateAsync(data);
       console.log("Notification Settings:", data);
+      showToast(
+        "success",
+        "Onboarding Completed",
+        `Account successfully created`,
+      );
+
       router.replace("/dashboard");
       setCurrentTab(null);
     } catch (err) {
