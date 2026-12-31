@@ -49,3 +49,7 @@ yarn-error.*
 # misc
 app-example
 cookies*.txt
+
+# Expo generated native projects
+frontend/android/
+frontend/ios/
